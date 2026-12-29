@@ -1,0 +1,51 @@
+# Odoo Community self-hosted: gestionale con molti moduli e interfaccia costruita dal browser.
+# Il digest blocca la versione; non usare il tag latest.
+services:
+  backend:
+    # Il progetto di validazione è isolato: niente conflitto con l'API principale su 8000.
+    ports: !override ["127.0.0.1:${VALIDATION_API_PORT:-18000}:8000"]
+
+  odoo-db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: solo-prova-locale
+    # Dati solo in memoria: ogni avvio riparte da zero.
+    tmpfs: ["/var/lib/postgresql/data"]
+    networks: [odoo]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "odoo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  odoo:
+    image: odoo:19.0-20261215@sha256:0b0bac1f55c6d36fbad228601eba490ba7ac819d8e08eb8c25221675ebc10de7
+    # Prima installa i moduli e i dati dimostrativi, poi avvia il server senza attività pianificate.
+    command:
+      - bash
+      - -c
+      - >-
+        /entrypoint.sh odoo -d odoo -i contacts,crm,sale_management --with-demo
+        --stop-after-init --no-http --max-cron-threads=0
+        && exec /entrypoint.sh odoo -d odoo --max-cron-threads=0 --no-database-list
+    environment:
+      HOST: odoo-db
+      USER: odoo
+      PASSWORD: solo-prova-locale
+    depends_on:
+      odoo-db: { condition: service_healthy }
+    tmpfs: ["/var/lib/odoo:mode=1777"]
+    ports: ["127.0.0.1:${VALIDATION_TARGET_PORT:-3100}:8069"]
+    networks: [target, odoo]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8069/web/login"]
+      interval: 5s
+      timeout: 10s
+      retries: 100
+
+networks:
+  # Il database è raggiungibile solo da Odoo.
+  odoo:
+    internal: true

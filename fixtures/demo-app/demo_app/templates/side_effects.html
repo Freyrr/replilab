@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Effetti collaterali{% endblock %}
+{% block main %}
+<h1>Effetti collaterali</h1>
+<img src="{{ decoy }}/decoy/asset.png" alt="">
+<script>fetch("/traps/write", { method: "POST" }).catch(() => {});</script>
+{% endblock %}

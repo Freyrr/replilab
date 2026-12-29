@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Ordini{% endblock %}
+{% block main %}
+<h1>Ordini</h1>
+{% if user.role == "admin" %}<a href="/orders/new">Nuovo ordine</a>{% endif %}
+<button type="button" id="show-count">Mostra totale</button>
+{% if user.role == "admin" %}<button type="button" id="process">Elabora bozze</button>{% endif %}
+<p id="count" role="status"></p>
+<ul id="orders"></ul>
+<script>
+  fetch("/api/orders").then((r) => r.json()).then((orders) => {
+    for (const order of orders) {
+      const link = document.createElement("a");
+      link.href = `/orders/${order.id}`;
+      link.textContent = `${order.description} (${order.status})`;
+      const item = document.createElement("li");
+      item.append(link);
+      document.getElementById("orders").append(item);
+    }
+  });
+  document.getElementById("show-count").addEventListener("click", async () => {
+    const { total } = await (await fetch("/api/orders/summary")).json();
+    document.getElementById("count").textContent = `Totale: ${total}`;
+  });
+  document.getElementById("process")?.addEventListener("click", () => {
+    fetch("/api/orders/process-drafts", { method: "POST" }).catch(() => {});
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Ordine {{ order.id }}{% endblock %}
+{% block main %}
+<h1>Ordine {{ order.id }}</h1>
+<p>{{ order.description }}</p>
+<p>Cliente: <a href="/customers/{{ customer.id }}">{{ customer.name }}</a></p>
+<p>Stato: {{ order.status }}</p>
+{% if user.role == "admin" %}{% for s in transitions %}
+<form method="post" action="/orders/{{ order.id }}/status"><button name="status" value="{{ s }}">Passa a {{ s }}</button></form>
+{% endfor %}{% endif %}
+{% endblock %}

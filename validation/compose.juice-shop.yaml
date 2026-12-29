@@ -1,0 +1,21 @@
+# OWASP Juice Shop self-hosted: bersaglio reale, locale e resettabile.
+# Il digest blocca la versione; non usare il tag latest.
+services:
+  backend:
+    # Il progetto di validazione è isolato: niente conflitto con l'API principale su 8000.
+    ports: !override ["127.0.0.1:${VALIDATION_API_PORT:-18000}:8000"]
+
+  juice-shop:
+    image: bkimminich/juice-shop:v17.2.0@sha256:b7fb7899cdf15a641f5cbed50a04e8ba6e20dba88b2f799c8957d74ca428d175
+    init: true
+    ports: ["127.0.0.1:${VALIDATION_TARGET_PORT:-3100}:3000"]
+    networks: [target]
+    healthcheck:
+      test:
+        - CMD
+        - /nodejs/bin/node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 3s
+      timeout: 5s
+      retries: 40

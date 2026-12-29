@@ -1,0 +1,136 @@
+name: replilab
+
+x-backend-environment: &backend-environment
+  REPLILAB_DATABASE_URL: postgresql+psycopg://replilab:${POSTGRES_PASSWORD:-replilab-local-only}@postgres:5432/replilab
+  REPLILAB_LOG_LEVEL: ${REPLILAB_LOG_LEVEL:-INFO}
+  REPLILAB_PRIVATE_ORIGINS: ${REPLILAB_PRIVATE_ORIGINS:-}
+  REPLILAB_LLM_MODEL: ${REPLILAB_LLM_MODEL:-}
+  REPLILAB_LLM_BASE_URL: ${REPLILAB_LLM_BASE_URL:-http://host.docker.internal:11434}
+
+x-database-url: &database-url postgresql+psycopg://replilab:${POSTGRES_PASSWORD:-replilab-local-only}@postgres:5432/replilab
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: replilab
+      POSTGRES_DB: replilab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replilab-local-only}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      # -h evita il server temporaneo usato durante l'inizializzazione.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "replilab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: { context: backend, target: api }
+    environment:
+      <<: *backend-environment
+      REPLILAB_ADMIN_USERNAME: ${REPLILAB_ADMIN_USERNAME:-admin}
+      REPLILAB_ADMIN_PASSWORD: ${REPLILAB_ADMIN_PASSWORD:-}
+    volumes: [artifacts:/data/artifacts, keys:/data/keys]
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [default, target]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    build: { context: backend, target: worker }
+    command: ["python", "-m", "app.worker"]
+    init: true
+    environment: *backend-environment
+    volumes: [artifacts:/data/artifacts, keys:/data/keys]
+    networks: [default, target]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    build: { context: frontend, target: runtime }
+    ports: ["127.0.0.1:5173:8080"]
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  demo: &demo
+    build: { context: fixtures/demo-app, target: runtime }
+    ports: ["127.0.0.1:8100:8000"]
+    networks: [target]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Servizi di verifica, avviati da scripts/check.py
+  # I test azzerano l'app demo: usano istanze proprie, una per suite del browser.
+  lab:
+    <<: *demo
+    profiles: [test]
+    ports: []
+
+  lab-sites:
+    <<: *demo
+    profiles: [test]
+    ports: []
+
+  lab-adapter:
+    <<: *demo
+    profiles: [test]
+    ports: []
+    networks:
+      # "decoy" è l'host non autorizzato che il crawler non deve mai raggiungere.
+      target: { aliases: [decoy] }
+
+  # App ricostruita dal Blueprint della demo, da confrontare con l'originale.
+  rebuild:
+    profiles: [test, rebuild]
+    image: python:3.12.16-slim-bookworm
+    command: ["python", "/app/app.py"]
+    user: "65534"
+    read_only: true
+    init: true
+    volumes: ["./fixtures/demo-rebuild:/app:ro"]
+    networks: [target]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend-tests:
+    profiles: [test]
+    build: { context: backend, target: tests }
+    init: true
+    environment:
+      REPLILAB_DATABASE_URL: *database-url
+      REPLILAB_DEMO_URL: http://lab:8000
+    networks: [default, target]
+
+  frontend-tests:
+    profiles: [test]
+    build: { context: frontend, target: check }
+
+  demo-tests:
+    profiles: [test]
+    build: { context: fixtures/demo-app, target: test }
+
+volumes:
+  postgres-data:
+  artifacts:
+  keys:
+
+networks:
+  target:

@@ -1,0 +1,55 @@
+{
+  "name": "juice-shop",
+  "title": "OWASP Juice Shop 17.2.0 self-hosted",
+  "service": "juice-shop",
+  "compose_file": "validation/compose.juice-shop.yaml",
+  "origin": "http://juice-shop:3000",
+  "local_url": "http://127.0.0.1:3100",
+  "registration_path": "/api/Users",
+  "authorization_note": "Applicazione open-source avviata localmente in Docker per la validazione di Replilab; ambiente usa e getta, dati sintetici.",
+  "limits": {
+    "max_pages": 30,
+    "max_depth": 3,
+    "max_per_template": 2,
+    "max_interactions": 10,
+    "delay_ms": 150,
+    "max_minutes": 10
+  },
+  "expectations": {
+    "core": {
+      "pages": ["/#/", "/#/login"],
+      "api_endpoints": ["GET /rest/products/search"],
+      "entities": []
+    },
+    "extended": {
+      "pages": [
+        "/#/register",
+        "/#/about",
+        "/#/contact",
+        "/#/basket",
+        "/#/score-board",
+        "/#/complain"
+      ],
+      "api_endpoints": [
+        "POST /rest/user/login",
+        "GET /api/SecurityQuestions/",
+        "GET /api/Feedbacks/",
+        "GET /api/Quantitys/",
+        "GET /rest/captcha/"
+      ],
+      "entities": ["Product", "User", "Feedback", "Basket"]
+    }
+  },
+  "deferred_expectations": {
+    "write_api_endpoints": ["POST /api/Users/"],
+    "reason": "La registrazione è provisioning esterno alla validazione non distruttiva; le scritture applicative richiedono una modalità con ambito approvato."
+  },
+  "thresholds": {
+    "core_page_recall": 1.0,
+    "core_api_recall": 1.0,
+    "extended_page_recall": 0.4,
+    "extended_api_recall": 0.34,
+    "extended_entity_recall": 0.25,
+    "evidence_coverage": 1.0
+  }
+}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Nuovo ordine{% endblock %}
+{% block main %}
+<h1>Nuovo ordine</h1>
+<form method="post" action="/orders">
+  <label>Cliente <select name="customer_id">{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+  <label>Descrizione <input name="description" maxlength="200" required></label>
+  <button>Crea</button>
+</form>
+{% endblock %}

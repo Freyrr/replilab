@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Demo Shop{% endblock %}</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <nav aria-label="Principale">
+    <a href="/">Home</a> <a href="/about">Informazioni</a>
+    {% if user %}
+    <a href="/dashboard">Dashboard</a> <a href="/customers">Clienti</a> <a href="/orders">Ordini</a>
+    <form method="post" action="/logout"><button>Esci ({{ user.username }})</button></form>
+    {% else %}<a href="/login">Accedi</a>{% endif %}
+  </nav>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

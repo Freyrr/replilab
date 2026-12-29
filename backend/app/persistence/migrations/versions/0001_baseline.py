@@ -1,0 +1,18 @@
+"""Baseline vuota: le tabelle di dominio arrivano con la Fase 1.
+
+Revision ID: 0001
+Revises:
+"""
+
+revision = "0001"
+down_revision = None
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    pass
+
+
+def downgrade() -> None:
+    pass

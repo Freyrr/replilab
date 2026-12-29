@@ -1,0 +1,142 @@
+{
+  "name": "gitea",
+  "title": "Gitea 28.5.0 self-hosted",
+  "service": "gitea",
+  "compose_file": "validation/compose.gitea.yaml",
+  "origin": "http://gitea:3000",
+  "local_url": "http://127.0.0.1:3100",
+  "provisioning": {
+    "username": "cliente-prova",
+    "command": [
+      "sh",
+      "-c",
+      "gitea admin user create --admin=false --must-change-password=false --username \"$SEED_USERNAME\" --email \"$SEED_EMAIL\" --password \"$SEED_PASSWORD\""
+    ],
+    "requests": [
+      {
+        "path": "/api/v1/user/repos",
+        "payload": {
+          "name": "magazzino",
+          "description": "Gestione delle giacenze",
+          "auto_init": true,
+          "default_branch": "main"
+        }
+      },
+      {
+        "path": "/api/v1/user/repos",
+        "payload": {
+          "name": "listino",
+          "description": "Prezzi di vendita",
+          "auto_init": true,
+          "default_branch": "main"
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/labels",
+        "payload": {
+          "name": "difetto",
+          "color": "#cc0000"
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/milestones",
+        "payload": {
+          "title": "Prima versione"
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Etichette stampate storte",
+          "body": "Segnalazione sintetica."
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Giacenza negativa dopo un reso",
+          "body": "Segnalazione sintetica."
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Codice a barre non letto",
+          "body": "Segnalazione sintetica."
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Esportare le giacenze in CSV",
+          "body": "Segnalazione sintetica."
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Avviso sotto la scorta minima",
+          "body": "Segnalazione sintetica."
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Ordinare gli scaffali per zona",
+          "body": "Segnalazione sintetica."
+        }
+      },
+      {
+        "path": "/api/v1/repos/cliente-prova/magazzino/issues",
+        "payload": {
+          "title": "Quantità sbagliata nel riepilogo",
+          "body": "Segnalazione sintetica."
+        }
+      }
+    ]
+  },
+  "authorization_note": "Applicazione open-source avviata localmente in Docker per la validazione di Replilab; ambiente usa e getta, dati sintetici.",
+  "limits": {
+    "max_pages": 40,
+    "max_depth": 3,
+    "max_per_template": 2,
+    "max_interactions": 10,
+    "delay_ms": 150,
+    "max_minutes": 10
+  },
+  "expectations": {
+    "core": {
+      "pages": [
+        "/",
+        "/user/login",
+        "/explore/repos"
+      ],
+      "api_endpoints": [],
+      "entities": []
+    },
+    "extended": {
+      "pages": [
+        "/explore/users",
+        "/user/sign_up",
+        "/issues",
+        "/pulls",
+        "/cliente-prova",
+        "/cliente-prova/magazzino",
+        "/cliente-prova/magazzino/issues",
+        "/cliente-prova/magazzino/issues/{id}",
+        "/cliente-prova/magazzino/labels",
+        "/cliente-prova/magazzino/milestones"
+      ],
+      "api_endpoints": [],
+      "entities": [
+        "Repository",
+        "Issue"
+      ]
+    }
+  },
+  "thresholds": {
+    "core_page_recall": 1.0,
+    "extended_page_recall": 0.6,
+    "evidence_coverage": 1.0
+  }
+}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Codice di verifica{% endblock %}
+{% block main %}
+<h1>Codice di verifica</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/otp">
+  <label>Codice <input name="otp" autocomplete="one-time-code" inputmode="numeric" required></label>
+  <button>Verifica</button>
+</form>
+{% endblock %}

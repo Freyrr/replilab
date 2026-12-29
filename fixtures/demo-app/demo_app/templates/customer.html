@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block main %}
+<h1>{{ customer.name }}</h1>
+<p>{{ customer.email }}</p>
+<h2>Ordini</h2>
+<ul>{% for o in orders %}<li><a href="/orders/{{ o.id }}">{{ o.description }}</a> ({{ o.status }})</li>{% endfor %}</ul>
+{% endblock %}
