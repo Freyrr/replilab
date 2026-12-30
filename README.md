@@ -113,3 +113,9 @@ Chromium si trova solo nell'immagine Docker.
 - `site/`: sito del progetto in inglese, con la versione italiana in `site/it/`, pubblicato da `.github/workflows/pages.yml`
 - `scripts/check.py`: controlli completi
 - `scripts/validate_realworld.py`: validazione manuale contro bersagli reali locali
+
+## Partecipare e licenza
+
+Le norme per segnalare problemi e proporre modifiche sono in
+[CONTRIBUTING.md](CONTRIBUTING.md). Il progetto è distribuito con licenza
+[Apache 2.0](LICENSE).
