@@ -24,16 +24,16 @@ usano l'app demo del progetto, mai siti pubblici.
   staging di un committente.
 - Le applicazioni che leggono con `POST` mostrano i dati solo dopo che una persona
   ha dichiarato quelle letture, una per una (ADR-019). GraphQL non è coperto.
-- Le righe di un elenco che si aprono con un clic e non con un link possono non
-  essere seguite: le schede di dettaglio di Odoo non vengono raggiunte.
 - Se c'è un accesso, metà del limite di pagine resta per dopo il login; a pari
   distanza dalla partenza si visita una sezione per volta. Di un elenco con
   ordinamenti o pagine diverse si visitano pochi esempi.
 - La documentazione dell'API (Swagger UI, ReDoc, RapiDoc) viene segnalata ma non
   esplorata né letta. JSON, testi e archivi non sono pagine.
 - Gli screenshot si fermano a 10.000 pixel di altezza.
-- Senza API, un'entità si deduce da un elenco con un dettaglio o da due dettagli:
-  se ne conosce solo l'identificativo (`test_server_rendered.py`).
+- Senza API, un'entità si deduce da un elenco con un dettaglio o da due dettagli; i
+  suoi campi, dalle colonne e dalle etichette delle pagine.
+- Nei gestionali si leggono i modelli che l'applicazione descrive e i record dentro
+  altri record, con i limiti dell'ADR-022 (`test_entities.py`).
 - Gli elementi generici cliccabili, come un `div`, si riconoscono da `onclick` o
   dal cursore a mano; di quelli ripetuti si provano solo i primi due.
 - Righe, comandi sul singolo record e moduli a passaggi si provano senza scrivere,
@@ -52,8 +52,8 @@ usano l'app demo del progetto, mai siti pubblici.
   si visitano.
 - Una registrazione non viene scambiata per un accesso se chiede due password, o
   se lo dicono l'indirizzo o il campo.
-- Delle tabelle si registrano colonne, ordinamenti e numero di righe, non i
-  dati. Ricerca, filtri e paginazione si riconoscono dai nomi dei parametri in
+- Delle tabelle si registrano colonne, ordinamenti, numero di righe e tipo di
+  scheda a cui portano le celle, non i dati. Ricerca, filtri e paginazione si riconoscono dai nomi dei parametri in
   link, moduli e chiamate API (`test_lists.py`): i nomi insoliti risultano filtri.
 - L'accesso in due passaggi funziona se utente e password stanno sullo stesso
   sito (`test_two_step_login.py`); i collegamenti inviati per email no.

@@ -274,6 +274,8 @@ class ApiObservation(Base):
     request_content_type: Mapped[str] = mapped_column(Text, server_default="")
     request_schema: Mapped[Json | None] = mapped_column(JSONB(none_as_null=True))
     response_schema: Mapped[Json | None] = mapped_column(JSONB(none_as_null=True))
+    # Campi e riferimenti che la risposta descrive da sé.
+    declared_models: Mapped[list[Json]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     request_sample: Mapped[Any | None] = mapped_column(JSONB(none_as_null=True))
     response_sample: Mapped[Any | None] = mapped_column(JSONB(none_as_null=True))
     observed_at: Mapped[datetime] = _now()

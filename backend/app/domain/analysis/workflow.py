@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from app.domain.analysis.functional import action_key
-from app.domain.analysis.semantic import collect_entities
+from app.domain.analysis.semantic import collect_entities, record_label
 from app.domain.analysis.snapshot import (
     Snapshot,
     action_evidence,
@@ -24,6 +24,8 @@ from app.schemas.findings import (
 )
 
 _STATE_FIELD = re.compile(r"(?i)^(status|state|stato|phase|fase|stage)$")
+# `state_id` no: negli indirizzi è la provincia.
+_STATE_RECORD = re.compile(r"(?i)^(status|stato|phase|fase|stage)(_id)?$")
 
 
 @dataclass
@@ -54,14 +56,25 @@ def analyze_workflows(snapshot: Snapshot) -> AnalysisResult:
     workflows: dict[str, _Workflow] = {}
 
     for name, entity in collect_entities(snapshot).items():
-        for column in entity.schema.get("properties", {}):
+        for column in dict.fromkeys([*entity.schema.get("properties", {}), *entity.declared]):
             values = [row.get(column) for row in entity.samples]
-            states = {value for value in values if isinstance(value, str)}
-            if _STATE_FIELD.match(column) and states:
+            if _STATE_FIELD.match(column):
+                states = {value for value in values if isinstance(value, str) and value}
+            elif not _STATE_RECORD.match(column):
+                continue
+            else:
+                states = set()
+            if _STATE_RECORD.match(column):
+                linked = [value for value in values if isinstance(value, dict | list)]
+                states |= {label for value in linked if (label := record_label(value))}
+            declared = entity.declared[column][0].values if column in entity.declared else []
+            if states or declared:
                 workflow = workflows.setdefault(name, _Workflow(column=column))
                 workflow.evidence += entity.evidence
                 for state in states:
                     workflow.state(state, "observed")
+                for state in declared:
+                    workflow.state(state, "inferred")
 
     # I pulsanti che inviano un valore di stato rivelano le transizioni possibili.
     offered = []

@@ -14,7 +14,7 @@
     "command": [
       "sh",
       "-c",
-      "echo \"import os; env['res.users'].with_context(no_reset_password=True).create({'name': 'Cliente di prova', 'login': os.environ['SEED_EMAIL'], 'email': os.environ['SEED_EMAIL'], 'password': os.environ['SEED_PASSWORD'], 'group_ids': [(4, env.ref(name).id) for name in ('base.group_user', 'sales_team.group_sale_salesman_all_leads')]}); env.cr.commit()\" | /entrypoint.sh odoo shell -d odoo --no-http --log-level=error"
+      "echo \"import os; user = env['res.users'].with_context(no_reset_password=True).create({'name': 'Cliente di prova', 'login': os.environ['SEED_EMAIL'], 'email': os.environ['SEED_EMAIL'], 'password': os.environ['SEED_PASSWORD'], 'group_ids': [(4, env.ref(name).id) for name in ('base.group_user', 'sales_team.group_sale_salesman_all_leads')]}); env['sale.order'].search([], limit=5).write({'user_id': user.id}); env.cr.commit()\" | /entrypoint.sh odoo shell -d odoo --no-http --log-level=error"
     ]
   },
   "authorization_note": "Applicazione open-source avviata localmente in Docker per la validazione di Replilab; ambiente usa e getta, dati dimostrativi.",
@@ -38,7 +38,7 @@
     "/web/dataset/call_kw/res.users/has_group",
     "/web/dataset/call_kw/res.currency/read"
   ],
-  "approval_rounds": 4,
+  "approval_rounds": 6,
   "approval_limits": {
     "max_pages": 16,
     "max_minutes": 4

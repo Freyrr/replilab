@@ -23,11 +23,19 @@ def _label(text: str) -> str:
     return text.replace('"', "'").replace("\n", " ")
 
 
+# Un modello di gestionale dichiara anche centinaia di campi: il disegno sarebbe illeggibile.
+_MAX_ATTRIBUTES = 30
+
+
 def er_diagram(model: Model) -> str:
     lines = ["erDiagram"]
     for finding, entity in model.entities():
         lines.append(f"  {identifier(finding.name)} {{")
-        for attribute in entity.attributes:
+        shown = entity.attributes
+        if len(shown) > _MAX_ATTRIBUTES:
+            shown = [a for a in shown if a.identifier or a.status == "observed"]
+            shown = shown[:_MAX_ATTRIBUTES]
+        for attribute in shown:
             kind = "_or_".join(attribute.types) or "unknown"
             key = " PK" if attribute.identifier else ""
             lines.append(f'    {kind} {identifier(attribute.name)}{key} "{attribute.status}"')
@@ -38,7 +46,8 @@ def er_diagram(model: Model) -> str:
         note = _label(
             tr(f"{relation.attributes['field']} ({relation.status}, cardinalità da verificare)")
         )
-        lines.append(f'  {target} ||--o{{ {source} : "{note}"')
+        many = relation.attributes.get("target_cardinality") == "many"
+        lines.append(f'  {target} {"}o" if many else "||"}--o{{ {source} : "{note}"')
     return "\n".join(lines) + "\n"
 
 

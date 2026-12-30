@@ -338,3 +338,33 @@ test("la proposta del modello si applica solo se una persona la conferma", async
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]![1]).toMatchObject({ version: 3, decision: "verified", name: "Elenco" });
 });
+
+test("di un'entità si leggono i campi e i loro riferimenti", async () => {
+  const field = { types: ["integer"], required: false, status: "inferred" };
+  const entity = {
+    id: "f2",
+    kind: "entity",
+    key: "entity:SaleOrder",
+    name: "SaleOrder",
+    description: "",
+    status: "inferred",
+    needs_review: true,
+    version: 1,
+    evidence: ["e1"],
+    attributes: {
+      attributes: [
+        { ...field, name: "partner_id", label: "Cliente", required: true, references: "ResPartner" },
+        { ...field, name: "tag_ids", references: "CrmTag", many: true },
+        { ...field, name: "state", values: ["draft", "sale"] },
+      ],
+    },
+  };
+  renderAt("/projects/p1/model", routes({ "/projects/p1/findings": [entity] }, []));
+  await screen.findByRole("option", { name: "Entità (1)" });
+  fireEvent.change(screen.getByLabelText("Tipo"), { target: { value: "entity" } });
+  fireEvent.click(await screen.findByText(/Dettagli ed evidenze/));
+  const rows = screen.getAllByRole("row").map((row) => row.textContent);
+  expect(rows[1]).toMatch(/partner_id \* Cliente.*ResPartner/);
+  expect(rows[2]).toContain("CrmTag (più di uno)");
+  expect(rows[3]).toContain("draft, sale");
+});

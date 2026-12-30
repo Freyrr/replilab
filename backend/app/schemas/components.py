@@ -143,6 +143,8 @@ class Column(BaseModel):
     label: str
     sortable: bool = False
     sorted: Literal["", "ascending", "descending"] = ""
+    # Pagina di dettaglio a cui portano le celle, es. `/customers/{id}`.
+    link: str = ""
 
 
 class Table(BaseModel):
@@ -152,6 +154,13 @@ class Table(BaseModel):
     caption: str = ""
     columns: list[Column]
     rows: int
+
+
+class Detail(BaseModel):
+    """Etichetta di un dato in una scheda: il valore non viene raccolto."""
+
+    label: str
+    link: str = ""
 
 
 class Link(BaseModel):
@@ -164,6 +173,7 @@ class Components(BaseModel):
     buttons: list[Button] = Field(default_factory=list)
     links: list[Link] = Field(default_factory=list)
     tables: list[Table] = Field(default_factory=list)
+    details: list[Detail] = Field(default_factory=list)
     # Primo passaggio dei moduli che ne hanno più di uno.
     wizards: list[Step] = Field(default_factory=list)
 

@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -73,5 +74,6 @@ def singular(word: str) -> str:
 
 
 def entity_name(resource: str) -> str:
-    parts = singular(resource).replace("-", "_").split("_")
+    """Anche per i nomi di modello: `sale.order` e `Sales Order`."""
+    parts = re.split(r"[-_.\s]+", singular(resource))
     return "".join(part[:1].upper() + part[1:] for part in parts if part)

@@ -258,9 +258,28 @@ attese trovate salgono a 5 su 8: si raggiunge la scheda di un contatto,
 
 Gitea e Juice Shop, ripetuti, danno gli stessi recall di prima.
 
-Restano aperti: il CRM, che dipende da `/web/action/run`; gli ordini, perché la
-vista iniziale mostra solo quelli dell'utente, che non ne ha: la riga di esempio
-mostrata al loro posto non si riesce a premere.
+Il 30 dicembre 2026, leggendo i modelli descritti da Odoo e i record annidati
+(ADR-022), i risultati diventano:
+
+| | 29 dicembre | 30 dicembre |
+| --- | --- | --- |
+| pagine attese | 5 su 8 | 6 su 8 |
+| API attese | 2 su 3 | 2 su 3 |
+| entità attese | 1 su 4 | 3 su 4 |
+| entità trovate | 3 | 24 |
+| riferimenti tra entità | non contati | 59, di cui 58 dichiarati da Odoo |
+
+Due condizioni della prova sono cambiate: all'utente sono assegnati cinque ordini
+dimostrativi, perché la vista iniziale mostra solo i propri, e i giri di
+approvazione passano da 4 a 6. La scheda dell'ordine si raggiunge per questo. Il
+run finale contava 26 entità: due erano doppioni ricavati dall'indirizzo delle
+schede. Corretto il difetto, i numeri della tabella vengono dalla nuova analisi
+degli stessi dati.
+
+Gitea e Juice Shop, ripetuti, non perdono nulla di ciò che trovavano prima.
+
+Resta aperto il CRM, che dipende da `/web/action/run`: può scrivere, quindi non
+viene approvata.
 
 ## Regole di sicurezza per nuovi bersagli
 

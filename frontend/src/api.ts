@@ -158,6 +158,17 @@ export interface UserAction {
 
 export type FindingStatus = "observed" | "inferred" | "hypothesis" | "verified" | "rejected";
 
+export interface EntityField {
+  name: string;
+  types: string[];
+  required: boolean;
+  status: FindingStatus;
+  label?: string;
+  references?: string;
+  many?: boolean;
+  values?: string[];
+}
+
 export interface Finding {
   id: string;
   kind: string;

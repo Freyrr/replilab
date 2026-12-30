@@ -1,6 +1,7 @@
 """Requisiti, piano e casi di test ricavati dal modello. Tutto resta da approvare."""
 
 from typing import Any
+from uuid import UUID
 
 from app.schemas.findings import (
     ApiEndpointAttributes,
@@ -75,12 +76,26 @@ def proposed_schema(model: Model) -> str:
         "-- Ipotesi ricavata dalle API osservate: non è lo schema dell'applicazione originale.\n"
     ]
     foreign = []
+    keys: set[UUID] = set()
     names = {finding.id: identifier(finding.name).lower() for finding, _ in model.entities()}
+    # Una chiave esterna ha il tipo della chiave a cui rimanda.
+    types = {
+        entity.resource: _SQL.get(kinds[0], "jsonb")
+        for _, entity in model.entities()
+        for attribute in entity.attributes
+        if attribute.identifier
+        and len(kinds := [kind for kind in attribute.types if kind != "null"]) == 1
+    }
     for finding, entity in model.entities():
         columns = []
+        keys |= {finding.id for attribute in entity.attributes if attribute.identifier}
         for attribute in entity.attributes:
+            if attribute.references and attribute.many:
+                continue  # un elenco di record collegati non è una colonna
             kinds = [kind for kind in attribute.types if kind != "null"]
-            kind = _SQL.get(kinds[0], "jsonb") if len(kinds) == 1 else "jsonb"
+            kind = _SQL.get(kinds[0], "jsonb") if len(kinds) == 1 else "jsonb" if kinds else "text"
+            if attribute.references:
+                kind = types.get(attribute.references, kind)
             suffix = (
                 " PRIMARY KEY"
                 if attribute.identifier
@@ -93,6 +108,12 @@ def proposed_schema(model: Model) -> str:
     for relation in model.related("ENTITY_RELATES_TO_ENTITY"):
         source, target = names[relation.source_id], names[relation.target_id]
         field = identifier(relation.attributes["field"])
+        if (
+            relation.attributes.get("target_cardinality") == "many"
+            or relation.target_id not in keys
+        ):
+            foreign.append(f'-- "{source}"."{field}" -> "{target}" ({LABELS[relation.status]})')
+            continue
         foreign.append(
             f'ALTER TABLE "{source}" ADD FOREIGN KEY ("{field}") REFERENCES "{target}";'
             f" -- {LABELS[relation.status]}"

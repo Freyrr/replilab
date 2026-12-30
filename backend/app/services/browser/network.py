@@ -6,8 +6,9 @@ from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
 from playwright.async_api import Error, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.core.declared_models import DeclaredModel, declared_models
 from app.core.json_schema import Schema, infer_schema
 from app.core.logging import REDACTED
 from app.core.redaction import redact_json
@@ -28,6 +29,8 @@ class Observation(BaseModel):
     response_schema: Schema | None = None
     request_sample: Any = None
     response_sample: Any = None
+    # Si legge dal corpo intero: il campione tiene solo i primi campi.
+    declared_models: list[DeclaredModel] = Field(default_factory=list)
     authenticated: bool = False
     declared_read: bool = False
 
@@ -94,6 +97,7 @@ class NetworkRecorder:
             response_schema=None if received is None else infer_schema(received),
             request_sample=None if sensitive else redact_json(sent),
             response_sample=None if sensitive else redact_json(received),
+            declared_models=[] if sensitive else declared_models(received),
             authenticated="cookie" in headers or "authorization" in headers,
             declared_read=self._policy.is_declared_read(request.method, request.url),
         )

@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.core.redaction import redact_emails, redact_html, redact_labels, redact_text
 from app.schemas.components import Button, Components, Form, Step
+from app.services.crawler.urls import path_template
 
 # Quanto attendere un campo o un pulsante che dovrebbe già esserci.
 _CONTROL_TIMEOUT = 5_000
@@ -319,6 +320,29 @@ _READ_PAGE = r"""
     steps.push({ selector: path(box), fields, button: { selector: path(e), label: name },
       last: !next });
   }
+  // Solo dove portano i dati: il testo delle celle e dei valori non si raccoglie.
+  const hrefs = (places) => places.map((e) => e?.querySelector("a[href]")?.href || "")
+    .filter(Boolean);
+  const details = [];
+  const detail = (name, value) => {
+    const label = text(name).replace(/\s*:$/, "");
+    if (label && label.length <= 40 && details.length < 100) {
+      details.push({ label, links: hrefs([value]) });
+    }
+  };
+  for (const e of document.querySelectorAll("dt, tr, p, li, div")) {
+    if (!visible(e) || e.closest("nav, header, footer, [role=navigation]")) continue;
+    if (e.tagName === "DT") {
+      if (e.nextElementSibling?.tagName === "DD") detail(e.innerText, e.nextElementSibling);
+    } else if (e.tagName === "TR") {
+      // Righe «nome, valore»: la tabella non ha intestazioni di colonna.
+      const headed = e.closest("table")?.querySelector("thead th, tr > th:not([scope=row]) + th");
+      if (!headed && e.cells.length === 2) detail(e.cells[0].innerText, e.cells[1]);
+    } else if (e.children.length <= 3) {
+      const match = (e.innerText || "").match(/^\s*([^:\n]{1,40}):\s+\S[^\n]{0,99}$/);
+      if (match && !e.querySelector("p, li, div, table, input, select")) detail(match[1], e);
+    }
+  }
   const tables = [...document.querySelectorAll("table, [role=table], [role=grid]")]
     .filter(visible).slice(0, 20).map((table) => {
       const own = (selector) => [...table.querySelectorAll(selector)]
@@ -327,11 +351,15 @@ _READ_PAGE = r"""
         + " [role=columnheader]"));
       const heads = row ? [...row.querySelectorAll("th, [role=columnheader]")].slice(0, 60) : [];
       const order = (e) => (e.getAttribute("aria-sort") || "");
+      const cells = own("tr, [role=row]").filter((r) => r !== row).slice(0, 10)
+        .map((r) => [...r.querySelectorAll("td, th, [role=cell], [role=gridcell]")])
+        .filter((line) => line.length === heads.length);
       return {
         selector: path(table),
         caption: text(table.querySelector("caption")?.innerText
           || table.getAttribute("aria-label")),
-        columns: heads.map((e) => ({
+        columns: heads.map((e, index) => ({
+          links: hrefs(cells.map((line) => line[index])),
           label: text(e.innerText || e.getAttribute("aria-label")),
           sortable: e.hasAttribute("aria-sort") || pointer(e)
             || !!e.querySelector("a, button, [role=button]"),
@@ -361,7 +389,7 @@ _READ_PAGE = r"""
   return {
     url: location.href, title: text(document.title, 300),
     heading: text(document.querySelector("h1")?.innerText, 300),
-    components: { forms, buttons, links, tables, steps }, facts, challenge,
+    components: { forms, buttons, links, tables, details, steps }, facts, challenge,
     documentation: !!document.querySelector(".swagger-ui, redoc, .redoc-wrap, rapi-doc"),
     style: {
       ...css("body", ["color", "background-color", "font-family", "font-size"]),
@@ -384,6 +412,14 @@ async def _screenshot(page: Page) -> bytes:
     return await page.screenshot(full_page=True, clip=clip, animations="disabled", type="png")
 
 
+def _record_link(urls: list[str], page_url: str) -> str:
+    """Modello della scheda a cui portano i dati; vuoto se portano in posti diversi."""
+    origin = page_url.split("/", 3)[:3]
+    templates = {path_template(url) for url in urls if url.split("/", 3)[:3] == origin}
+    template = templates.pop() if len(templates) == 1 else ""
+    return template if "{id}" in template else ""
+
+
 async def capture_page(page: Page) -> PageCapture:
     data: dict[str, Any] = await page.evaluate(_READ_PAGE)
     # Titoli ed etichette mostrano spesso l'email di chi è entrato.
@@ -395,6 +431,9 @@ async def capture_page(page: Page) -> PageCapture:
     ]
     for link in data["components"]["links"]:
         link["url"] = redact_emails(link["url"])
+    columns = [column for table in data["components"]["tables"] for column in table["columns"]]
+    for place in [*columns, *data["components"]["details"]]:
+        place["link"] = _record_link(place.pop("links"), data["url"])
     data["facts"] = {key: redact_text(value) for key, value in data["facts"].items()}
     return PageCapture(
         **data,

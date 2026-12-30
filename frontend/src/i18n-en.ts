@@ -1,5 +1,6 @@
 /** La chiave è il testo italiano: un testo senza traduzione non compila. */
 export const EN = {
+  "* obbligatorio": "* required",
   "1 target": "1 target",
   "API": "API",
   "API non raggiungibile.": "API unreachable.",
@@ -36,6 +37,7 @@ export const EN = {
   "Blu: funzionalità. Marrone: API. Verde: entità. Viola: processi. Tratteggio: relazione dedotta.": "Blue: features. Brown: API. Green: entities. Purple: processes. Dashed: inferred relationship.",
   "Blueprint": "Blueprint",
   "C'è già una discovery aperta.": "A discovery is already open.",
+  "Campo": "Field",
   "Caricamento…": "Loading…",
   "Casi d'uso": "Use cases",
   "Chiudi": "Close",
@@ -140,6 +142,7 @@ export const EN = {
   "Nuovo progetto": "New project",
   "Ontologia": "Ontology",
   "Operazione non riuscita (codice {status}).": "The operation failed (code {status}).",
+  "Origine": "Source",
   "Osservato": "Observed",
   "Pagina non trovata": "Page not found",
   "Pagine": "Pages",
@@ -147,6 +150,7 @@ export const EN = {
   "Pagine visitate": "Pages visited",
   "Permessi": "Permissions",
   "Permettere azioni con effetti? Ognuna richiederà comunque la tua approvazione. Usa solo un ambiente di test.": "Allow actions with effects? Each one will still need your approval. Use only a test environment.",
+  "più di uno": "more than one",
   "Prepara {name}": "Prepare {name}",
   "Processi": "Processes",
   "Profondità dei link": "Link depth",
@@ -168,6 +172,7 @@ export const EN = {
   "Ricostruzione da confrontare": "Reconstruction to compare",
   "Rifiuta": "Reject",
   "Rifiutato": "Rejected",
+  "Rimanda a": "Refers to",
   "Riprendi": "Resume",
   "Risposta API": "API response",
   "Risposta inattesa: {status}": "Unexpected response: {status}",

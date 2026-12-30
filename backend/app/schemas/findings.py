@@ -101,6 +101,13 @@ class EntityAttribute(BaseModel):
     identifier: bool
     status: DraftStatus
     sources: list[str]
+    # Scritta mostrata nell'interfaccia.
+    label: str = ""
+    # Entità a cui rimanda, anche quando non è stata osservata; `many` se sono più d'una.
+    references: str = ""
+    many: bool = False
+    # Valori ammessi dichiarati dall'applicazione.
+    values: list[str] = []
 
 
 class EntityAttributes(BaseModel):

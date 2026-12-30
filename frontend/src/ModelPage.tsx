@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router";
 
-import { api, contentUrl, type Finding, type Project, type ReviewInput } from "./api";
+import { api, contentUrl, type EntityField, type Finding, type Project, type ReviewInput } from "./api";
 import { t, type Key } from "./i18n";
 import { ErrorText, Loading, StatusBadge } from "./shared";
 
@@ -89,6 +89,43 @@ function ReviewForm({ finding, onClose }: { finding: Finding; onClose: () => voi
   );
 }
 
+function EntityFields({ fields }: { fields: EntityField[] }) {
+  return (
+    <div className="fields">
+      <table>
+        <thead>
+          <tr>
+            <th>{t("Campo")}</th>
+            <th>{t("Tipo")}</th>
+            <th>{t("Rimanda a")}</th>
+            <th>{t("Origine")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fields.map((field) => (
+            <tr key={field.name}>
+              <th scope="row">
+                <code>{field.name}</code>
+                {field.required && " *"}
+                {field.label && <span className="hint"> {field.label}</span>}
+              </th>
+              <td>{field.values?.length ? field.values.join(", ") : field.types.join(", ")}</td>
+              <td>
+                {field.references}
+                {field.references && field.many && ` (${t("più di uno")})`}
+              </td>
+              <td>
+                <StatusBadge status={field.status} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">{t("* obbligatorio")}</p>
+    </div>
+  );
+}
+
 function FindingItem({ finding }: { finding: Finding }) {
   const [editing, setEditing] = useState(false);
   return (
@@ -118,7 +155,11 @@ function FindingItem({ finding }: { finding: Finding }) {
             </li>
           ))}
         </ul>
-        <pre>{JSON.stringify(finding.attributes, null, 2)}</pre>
+        {finding.kind === "entity" && Array.isArray(finding.attributes.attributes) ? (
+          <EntityFields fields={finding.attributes.attributes as EntityField[]} />
+        ) : (
+          <pre>{JSON.stringify(finding.attributes, null, 2)}</pre>
+        )}
       </details>
     </li>
   );
