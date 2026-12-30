@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import re
 import zipfile
 from typing import Any
 
@@ -93,3 +94,47 @@ async def test_discovery_to_reviewed_blueprint(lab: Lab) -> None:
     assert b"demo-admin" not in text
     assert b"uno@example.test" not in text
     assert lab.post(f"{base}/blueprints")["number"] == 2
+
+    # In inglese: stessi dati salvati, testi tradotti in uscita e contenuti del sito intatti.
+    lab.client.cookies.set("replilab_lang", "en")
+    english = {f["key"]: f for f in lab.get(f"{base}/findings")}
+    assert english.keys() == kept.keys()
+    view = english["view:/orders/{id}"]
+    assert (kept[view["key"]]["name"], view["name"]) == ("Dettaglio di orders", "Details of orders")
+    assert english["entity:Order"]["name"] == "Ordine"
+    diagram = lab.client.get(f"{API}/workflows/{workflow['id']}/diagram.bpmn").text
+    assert "Life cycle of Order" in diagram
+    rule = next(f for f in english.values() if f["key"].endswith(":description:required"))
+    assert "is required" in rule["name"]
+    # Confermare senza correggere non deve salvare la traduzione al posto dell'originale.
+    review = {key: view[key] for key in ("version", "name", "description")}
+    lab.post("/reviews", {**review, "finding_id": view["id"], "decision": "verified"})
+    assert lab.get(f"{base}/reviews")[0]["changes"] == {}
+    exported = lab.post(f"{base}/blueprints")
+    assert exported["valid"], exported["problems"]
+    content = lab.client.get(f"{API}/blueprints/{exported['id']}/export").content
+    archive = zipfile.ZipFile(io.BytesIO(content))
+    italian = re.compile(
+        r"\b(non|della|dell|dello|sono|azione|pagina|accesso|osservat[ao]|dedotto|ipotesi|nessun[ao]"
+        r"|evidenze|quando|allora|dato|preme|compila|obbligatorio|elenco|funzionalità|entità)\b",
+        re.IGNORECASE,
+    )
+    folder = "reconstruction-blueprint/"
+    checked = [n for n in archive.namelist() if n.endswith((".md", ".sql", ".mmd", "tasks.json"))]
+    checked += [n for n in archive.namelist() if n.startswith(f"{folder}validation/")]
+    assert len(checked) > 20
+    left = [
+        (name.removeprefix(folder), line)
+        for name in checked
+        for line in read_text(archive, name).splitlines()
+        if italian.search(line)
+    ]
+    assert left == []
+    lab.client.cookies.delete("replilab_lang")
+    assert {f["key"]: f["name"] for f in lab.get(f"{base}/findings")} == {
+        key: finding["name"] for key, finding in kept.items()
+    }
+
+
+def read_text(archive: zipfile.ZipFile, name: str) -> str:
+    return archive.read(name).decode()

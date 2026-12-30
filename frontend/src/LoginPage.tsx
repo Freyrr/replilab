@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 
 import { api, type AuthSession } from "./api";
 import { Drawing } from "./Drawing";
+import { t } from "./i18n";
 import { ErrorText } from "./shared";
 
 export function LoginPage() {
@@ -27,15 +28,15 @@ export function LoginPage() {
       <div className="drawing">
         <Drawing />
         <p>
-          Analizza un'applicazione autorizzata e ricavane un progetto da ricostruire, con le prove.
+          {t("Analizza un'applicazione autorizzata e ricavane un progetto da ricostruire, con le prove.")}
         </p>
       </div>
       <div>
-        <h1 id="login">Accesso a Replilab</h1>
-        <p className="hint">Accesso riservato all'amministratore locale.</p>
+        <h1 id="login">{t("Accesso a Replilab")}</h1>
+        <p className="hint">{t("Accesso riservato all'amministratore locale.")}</p>
         <form onSubmit={submit}>
           <label>
-            Nome utente
+            {t("Nome utente")}
             <input name="username" autoComplete="username" maxLength={80} required />
           </label>
           <label>
@@ -48,7 +49,7 @@ export function LoginPage() {
               required
             />
           </label>
-          <button disabled={login.isPending}>Accedi</button>
+          <button disabled={login.isPending}>{t("Accedi")}</button>
         </form>
         <ErrorText error={login.error} />
       </div>

@@ -7,6 +7,7 @@ from rdflib import OWL, PROV, RDF, RDFS, SH, XSD, BNode, Graph, Literal, Namespa
 from rdflib.collection import Collection
 from rdflib.term import Node
 
+from app.core.i18n import language, tr
 from app.services.export.diagrams import identifier
 from app.services.export.model import Model
 
@@ -59,8 +60,8 @@ class Ontology:
                 ontology,
                 RDFS.comment,
                 Literal(
-                    "Modello concettuale proposto da osservazioni, non uno schema di database.",
-                    lang="it",
+                    tr("Modello concettuale proposto da osservazioni, non uno schema di database."),
+                    lang=language.get(),
                 ),
             )
         )
@@ -88,7 +89,9 @@ class Ontology:
             graph.add((prop, RDFS.domain, self._class(source)))
             graph.add((prop, RDFS.range, self._class(target)))
             graph.add((prop, WRE.status, Literal(relation.status)))
-            graph.add((prop, RDFS.comment, Literal(relation.attributes["reason"], lang="it")))
+            graph.add(
+                (prop, RDFS.comment, Literal(relation.attributes["reason"], lang=language.get()))
+            )
             self._evidence(graph, prop, relation.evidence)
 
     def _build_application(self) -> None:

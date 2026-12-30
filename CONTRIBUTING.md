@@ -1,8 +1,8 @@
 # Contributing to Replilab
 
 Thanks for helping. Issues and pull requests are welcome in English or Italian.
-The code comments, documentation and interface are currently in Italian: please
-keep new ones consistent.
+The interface is in English and Italian: new texts need both. Code comments and
+documentation are in Italian: please keep new ones consistent.
 
 ## Report a problem
 

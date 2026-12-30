@@ -1,5 +1,6 @@
 from typing import Any
 
+from app.core.i18n import tr
 from app.services.crawler.urls import split_origin
 from app.services.export.model import Model
 
@@ -31,7 +32,7 @@ def build_openapi(model: Model, title: str, origin: str) -> dict[str, Any]:
             "summary": finding.name,
             "description": finding.description,
             "responses": {
-                status: {"description": f"Osservata (HTTP {status})"}
+                status: {"description": tr(f"Osservata (HTTP {status})")}
                 | ({"content": {"application/json": {"schema": schema}}} if schema else {})
                 for status, schema in endpoint.responses.items()
             },
@@ -62,10 +63,12 @@ def build_openapi(model: Model, title: str, origin: str) -> dict[str, Any]:
     return {
         "openapi": "3.1.0",
         "info": {
-            "title": f"{title}: API osservate",
+            "title": tr(f"{title}: API osservate"),
             "version": "0.0.0-observed",
-            "description": "Contratto preliminare ricavato da osservazioni, non da documentazione. "
-            "Endpoint, campi ed errori non osservati non compaiono.",
+            "description": tr(
+                "Contratto preliminare ricavato da osservazioni, non da documentazione. "
+                "Endpoint, campi ed errori non osservati non compaiono."
+            ),
         },
         "servers": [{"url": origin}],
         "paths": paths,

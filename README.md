@@ -62,6 +62,11 @@ REPLILAB_PRIVATE_ORIGINS=http://demo:8000,http://rebuild:8000
 poi avvia con `docker compose --profile rebuild up --build --wait` e usa
 `http://demo:8000` come target e `http://rebuild:8000` come ricostruzione.
 
+### Lingua
+
+L'interfaccia è in italiano e in inglese: si cambia con il pulsante in alto a destra.
+Anche Blueprint ed esportazioni escono nella lingua scelta (ADR-021).
+
 ### Modello linguistico (facoltativo)
 
 Con `REPLILAB_LLM_MODEL` un modello Ollama propone nomi e descrizioni, da

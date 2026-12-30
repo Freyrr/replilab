@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import type { ProjectInput } from "./api";
+import { t } from "./i18n";
 
 interface Props {
   initial?: ProjectInput;
@@ -22,11 +23,11 @@ export function ProjectForm({ initial, submitLabel, pending, error, onSubmit }: 
   return (
     <form onSubmit={submit}>
       <label>
-        Nome
+        {t("Nome")}
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
       </label>
       <label>
-        Descrizione (facoltativa)
+        {t("Descrizione (facoltativa)")}
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}

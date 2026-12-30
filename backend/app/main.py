@@ -11,6 +11,7 @@ from app.api.dependencies import get_resolver, require_user
 from app.api.routes import auth, discovery, health, model, projects
 from app.core.config import APP_VERSION, get_settings
 from app.core.errors import register_error_handlers
+from app.core.i18n import LanguageMiddleware
 from app.core.logging import configure_logging
 from app.domain.auth.service import AuthService, AuthUnavailable
 from app.persistence.database import get_engine
@@ -37,6 +38,7 @@ app = FastAPI(title="Replilab API", version=APP_VERSION, lifespan=lifespan)
 # Difesa in profondità contro il DNS rebinding: accettiamo solo richieste
 # indirizzate a questo computer, oltre al controllo della sessione.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+app.add_middleware(LanguageMiddleware)
 register_error_handlers(app)
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")

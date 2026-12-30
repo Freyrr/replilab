@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 export interface Readiness {
   status: "ok" | "degraded";
   database: "ok" | "unavailable";
@@ -18,9 +20,9 @@ function isReadiness(value: unknown): value is Readiness {
 export async function fetchReadiness(): Promise<Readiness> {
   const response = await fetch("/api/v1/health/ready");
   if (!response.ok && response.status !== 503) {
-    throw new Error(`Risposta inattesa: ${response.status}`);
+    throw new Error(t("Risposta inattesa: {status}", { status: response.status }));
   }
   const body: unknown = await response.json();
-  if (!isReadiness(body)) throw new Error("Risposta non valida");
+  if (!isReadiness(body)) throw new Error(t("Risposta non valida"));
   return body;
 }

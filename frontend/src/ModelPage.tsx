@@ -3,9 +3,10 @@ import { useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router";
 
 import { api, contentUrl, type Finding, type Project, type ReviewInput } from "./api";
+import { t, type Key } from "./i18n";
 import { ErrorText, Loading, StatusBadge } from "./shared";
 
-const KINDS: [string, string][] = [
+const KINDS: [string, Key][] = [
   ["feature", "Funzionalità"],
   ["use_case", "Casi d'uso"],
   ["business_rule", "Regole"],
@@ -42,7 +43,7 @@ function ReviewForm({ finding, onClose }: { finding: Finding; onClose: () => voi
     >
       {suggestion && (
         <p>
-          Proposta di {suggestion.model}: <strong>{suggestion.name}</strong>. {suggestion.description}{" "}
+          {t("Proposta di {model}", { model: suggestion.model })}: <strong>{suggestion.name}</strong>. {suggestion.description}{" "}
           <button
             type="button"
             className="secondary"
@@ -51,16 +52,16 @@ function ReviewForm({ finding, onClose }: { finding: Finding; onClose: () => voi
               setDescription(suggestion.description);
             }}
           >
-            Usa proposta
+            {t("Usa proposta")}
           </button>
         </p>
       )}
       <label>
-        Nome
+        {t("Nome")}
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={300} required />
       </label>
       <label>
-        Descrizione
+        {t("Descrizione")}
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -69,18 +70,18 @@ function ReviewForm({ finding, onClose }: { finding: Finding; onClose: () => voi
         />
       </label>
       <label>
-        Nota (facoltativa)
+        {t("Nota (facoltativa)")}
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} />
       </label>
       <ErrorText error={review.error} />
       <div className="actions">
-        <button disabled={review.isPending}>Conferma</button>
+        <button disabled={review.isPending}>{t("Conferma")}</button>
         <button type="button" className="danger" onClick={() => review.mutate("rejected")}>
-          Rifiuta
+          {t("Rifiuta")}
         </button>
         {(finding.status === "verified" || finding.status === "rejected") && (
           <button type="button" className="secondary" onClick={() => review.mutate("reopened")}>
-            Riapri
+            {t("Riapri")}
           </button>
         )}
       </div>
@@ -99,20 +100,20 @@ function FindingItem({ finding }: { finding: Finding }) {
         </div>
         <button
           className="secondary"
-          aria-label={`Valuta ${finding.name}`}
+          aria-label={t("Valuta {name}", { name: finding.name })}
           onClick={() => setEditing(!editing)}
         >
-          {editing ? "Chiudi" : "Valuta"}
+          {editing ? t("Chiudi") : t("Valuta")}
         </button>
       </div>
       {editing && <ReviewForm key={finding.version} finding={finding} onClose={() => setEditing(false)} />}
       <details>
-        <summary>Dettagli ed evidenze ({finding.evidence.length})</summary>
+        <summary>{t("Dettagli ed evidenze ({count})", { count: finding.evidence.length })}</summary>
         <ul>
           {finding.evidence.map((id, index) => (
             <li key={id}>
               <a href={contentUrl(id)} target="_blank" rel="noreferrer">
-                Evidenza {index + 1}
+                {t("Evidenza {number}", { number: index + 1 })}
               </a>
             </li>
           ))}
@@ -134,19 +135,19 @@ export function ModelPage() {
 
   return (
     <section aria-labelledby="model">
-      <h2 id="model">Modello ricostruito</h2>
+      <h2 id="model">{t("Modello ricostruito")}</h2>
       <Loading pending={findings.isPending} error={findings.error} />
       <label>
-        Tipo
+        {t("Tipo")}
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
           {KINDS.map(([value, label]) => (
             <option key={value} value={value}>
-              {label} ({findings.data?.filter((f) => f.kind === value).length ?? 0})
+              {t(label)} ({findings.data?.filter((f) => f.kind === value).length ?? 0})
             </option>
           ))}
         </select>
       </label>
-      {shown?.length === 0 && <p>Nessun elemento di questo tipo.</p>}
+      {shown?.length === 0 && <p>{t("Nessun elemento di questo tipo.")}</p>}
       <ul className="list separated">
         {shown?.map((finding) => <FindingItem key={finding.id} finding={finding} />)}
       </ul>

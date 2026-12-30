@@ -4,6 +4,7 @@ import re
 from collections import defaultdict
 from xml.sax.saxutils import quoteattr
 
+from app.core.i18n import tr
 from app.schemas.findings import WorkflowAttributes
 from app.services.export.model import Model
 
@@ -35,7 +36,7 @@ def er_diagram(model: Model) -> str:
         source = identifier(model.get(relation.source_id).name)
         target = identifier(model.get(relation.target_id).name)
         note = _label(
-            f"{relation.attributes['field']} ({relation.status}, cardinalità da verificare)"
+            tr(f"{relation.attributes['field']} ({relation.status}, cardinalità da verificare)")
         )
         lines.append(f'  {target} ||--o{{ {source} : "{note}"')
     return "\n".join(lines) + "\n"

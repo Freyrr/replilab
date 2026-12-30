@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router";
 
 import { ActionsPage } from "./ActionsPage";
@@ -9,6 +9,7 @@ import { ComparisonPage } from "./ComparisonPage";
 import { DashboardPage } from "./DashboardPage";
 import { DiagramsPage } from "./DiagramsPage";
 import { DiscoveryPage } from "./DiscoveryPage";
+import { getLanguage, setLanguage, t, type Language } from "./i18n";
 import { LoginPage } from "./LoginPage";
 import { ModelPage } from "./ModelPage";
 import { PagesPage } from "./PagesPage";
@@ -18,6 +19,7 @@ import { ErrorText } from "./shared";
 
 export function App() {
   const queryClient = useQueryClient();
+  const [language, showLanguage] = useState(getLanguage);
   const auth = useQuery({
     queryKey: ["auth"],
     queryFn: api.me,
@@ -43,9 +45,17 @@ export function App() {
     }
   }, [auth.data, queryClient]);
 
+  const other: Language = language === "it" ? "en" : "it";
+  const changeLanguage = () => {
+    setLanguage(other);
+    showLanguage(other);
+    // Anche i testi già ricevuti dall'API vanno riletti nella nuova lingua.
+    void queryClient.invalidateQueries();
+  };
+
   let content;
   if (auth.isPending) {
-    content = <p>Controllo accesso…</p>;
+    content = <p>{t("Controllo accesso…")}</p>;
   } else if (auth.data === null) {
     content = <LoginPage />;
   } else if (auth.error && !auth.data) {
@@ -68,8 +78,8 @@ export function App() {
           path="*"
           element={
             <>
-              <h1>Pagina non trovata</h1>
-              <Link to="/">Torna alla dashboard</Link>
+              <h1>{t("Pagina non trovata")}</h1>
+              <Link to="/">{t("Torna alla dashboard")}</Link>
             </>
           }
         />
@@ -85,21 +95,24 @@ export function App() {
             <img src="/icon.svg" alt="" />
             Replilab
           </Link>
-          {auth.data && (
-            <div>
-              <span className="hint">{auth.data.username}</span>{" "}
+          <div>
+            {auth.data && <span className="hint">{auth.data.username}</span>}
+            <button className="secondary" lang={other} onClick={changeLanguage}>
+              {other === "en" ? "English" : "Italiano"}
+            </button>
+            {auth.data && (
               <button
                 className="secondary"
                 disabled={logout.isPending}
                 onClick={() => logout.mutate()}
               >
-                Esci
+                {t("Esci")}
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
-      <main>{content}</main>
+      <main key={language}>{content}</main>
     </>
   );
 }

@@ -6,6 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from app.core.errors import ConflictError, NotFoundError, RejectedError
+from app.core.i18n import localize, tr, tr_name
 from app.domain.analysis.coverage import coverage
 from app.domain.reconstruction.blueprint import SCHEMA_VERSION, Blueprint
 from app.domain.reconstruction.comparison import Comparator
@@ -71,9 +72,10 @@ class ModelService:
             raise ConflictError("L'elemento è cambiato: ricarica e valuta la nuova versione")
         changes: dict[str, Any] = {}
         for field in ("name", "description"):
-            value = getattr(data, field)
-            if value is not None and value != getattr(finding, field):
-                changes[field] = {"from": getattr(finding, field), "to": value}
+            value, current = getattr(data, field), getattr(finding, field)
+            # Chi legge in un'altra lingua rimanda la traduzione: non è una correzione.
+            if value is not None and value not in (current, tr(current), tr_name(current)):
+                changes[field] = {"from": current, "to": value}
                 setattr(finding, field, value)
                 finding.edited = True
         self._repository.add_review(
@@ -121,7 +123,7 @@ class ModelService:
         if finding is None or finding.kind != "workflow":
             raise NotFoundError("Workflow inesistente")
         workflow = WorkflowAttributes.model_validate(finding.attributes)
-        return bpmn_process(finding.name, workflow) if bpmn else state_diagram(workflow)
+        return bpmn_process(tr_name(finding.name), workflow) if bpmn else state_diagram(workflow)
 
     def _items(self, runs: Sequence[DiscoveryRun]) -> list[CrawlItem]:
         """Un elemento per URL: se una run l'ha visitato, conta come visitato."""
@@ -223,13 +225,27 @@ class ModelService:
         read.corrective_tasks = [
             {
                 "id": f"C{number:03}",
-                "title": f"Correggi {category}: {subject}",
+                "title": tr(f"Correggi {category}: {subject}"),
                 "severity": min((c["severity"] for c in checks), key=lambda s: order[s]),
                 "criteria": [
-                    f"{c['subject']}: atteso {c['expected']}, trovato {c['actual']}" for c in checks
+                    tr(f"{c['subject']}: atteso {c['expected']}, trovato {c['actual']}")
+                    for c in map(_translate_check, checks)
                 ],
                 "status": "proposed",
             }
             for number, ((category, subject), checks) in enumerate(ranked, 1)
         ]
+        read.checks = [_translate_check(check) for check in comparison.checks]
+        read.metrics = localize(read.metrics, frozenset({"note"}))
         return read
+
+
+def _translate_check(check: dict[str, Any]) -> dict[str, Any]:
+    # Le differenze di struttura sono un elenco: si traducono una per una.
+    actual = "; ".join(tr(part) for part in check["actual"].split("; "))
+    return {
+        **check,
+        "subject": tr(check["subject"]),
+        "expected": tr(check["expected"]),
+        "actual": actual,
+    }

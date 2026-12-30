@@ -1,5 +1,9 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import JSONResponse, Response
+from starlette.exceptions import HTTPException
+
+from app.core.i18n import tr
 
 
 class DomainError(Exception):
@@ -23,4 +27,9 @@ class RejectedError(DomainError):
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def handle(_: Request, error: DomainError) -> JSONResponse:
-        return JSONResponse({"detail": str(error)}, status_code=error.status_code)
+        return JSONResponse({"detail": tr(str(error))}, status_code=error.status_code)
+
+    @app.exception_handler(HTTPException)
+    async def handle_http(request: Request, error: HTTPException) -> Response:
+        error.detail = tr(error.detail)
+        return await http_exception_handler(request, error)

@@ -3,9 +3,10 @@ import { useState, type FormEvent } from "react";
 import { Link, useOutletContext } from "react-router";
 
 import { api, type ActionField, type Project, type UserAction } from "./api";
+import { t, type Key } from "./i18n";
 import { ErrorText, Loading } from "./shared";
 
-const STATUS: Record<UserAction["status"], string> = {
+const STATUS: Record<UserAction["status"], Key> = {
   candidate: "Da valutare",
   blocked: "Fermata: scrive dati",
   approved: "Approvata, in attesa",
@@ -29,7 +30,7 @@ function Field({
 }) {
   const name = field.label || field.name;
   if (field.custom || field.type === "file") {
-    return <p className="hint">«{name}» non si può compilare da qui.</p>;
+    return <p className="hint">{t("«{name}» non si può compilare da qui.", { name })}</p>;
   }
   const choices = field.options.map((option, i) => (
     <option key={option} value={option}>
@@ -71,7 +72,7 @@ function Field({
       <label>
         {name}
         <select value={value} onChange={(e) => onChange(e.target.value)} required={field.required}>
-          <option value="">Scegli…</option>
+          <option value="">{t("Scegli…")}</option>
           {choices}
         </select>
       </label>
@@ -129,21 +130,21 @@ function ActionCard({ action, project }: { action: UserAction; project: Project 
           </p>
           {action.result.error && <p className="problem">{action.result.error}</p>}
         </div>
-        <span className={`badge status-${action.status}`}>{STATUS[action.status]}</span>
+        <span className={`badge status-${action.status}`}>{t(STATUS[action.status])}</span>
       </div>
       {decidable && (
         <div className="actions">
           <button
             className="secondary"
             disabled={!project.writes_enabled}
-            aria-label={`Prepara ${action.label}`}
+            aria-label={t("Prepara {name}", { name: action.label })}
             onClick={() => setOpen(!open)}
           >
-            {open ? "Chiudi" : action.status === "done" ? "Esegui di nuovo" : "Esegui…"}
+            {open ? t("Chiudi") : action.status === "done" ? t("Esegui di nuovo") : t("Esegui…")}
           </button>
           {action.status !== "done" && action.status !== "dismissed" && (
             <button className="secondary" onClick={() => dismiss.mutate()}>
-              Ignora
+              {t("Ignora")}
             </button>
           )}
         </div>
@@ -157,8 +158,10 @@ function ActionCard({ action, project }: { action: UserAction; project: Project 
           }}
         >
           <p>
-            Verrà premuto «{action.label}» sul sito reale. L'approvazione vale per una sola
-            esecuzione.
+            {t(
+              "Verrà premuto «{name}» sul sito reale. L'approvazione vale per una sola esecuzione.",
+              { name: action.label },
+            )}
           </p>
           {fields.map((field) => (
             <Field
@@ -168,7 +171,7 @@ function ActionCard({ action, project }: { action: UserAction; project: Project 
               onChange={(value) => setValues({ ...values, [field.name]: value })}
             />
           ))}
-          <button disabled={approve.isPending}>Approva ed esegui</button>
+          <button disabled={approve.isPending}>{t("Approva ed esegui")}</button>
         </form>
       )}
       <ErrorText error={approve.error ?? dismiss.error} />
@@ -189,15 +192,15 @@ export function ActionsPage() {
 
   return (
     <section aria-labelledby="actions">
-      <h2 id="actions">Azioni trovate</h2>
+      <h2 id="actions">{t("Azioni trovate")}</h2>
       {!project.writes_enabled && (
         <p>
-          Le azioni con effetti sono disattivate. Puoi consentirle nella scheda{" "}
-          <Link to="..">Progetto</Link>.
+          {t("Le azioni con effetti sono disattivate. Puoi consentirle nella scheda")}{" "}
+          <Link to="..">{t("Progetto")}</Link>.
         </p>
       )}
       <Loading pending={actions.isPending} error={actions.error} />
-      {actions.data?.length === 0 && <p>Nessuna azione: avvia una discovery.</p>}
+      {actions.data?.length === 0 && <p>{t("Nessuna azione: avvia una discovery.")}</p>}
       <ul className="list separated">
         {actions.data?.map((action) => (
           <ActionCard key={action.id} action={action} project={project} />

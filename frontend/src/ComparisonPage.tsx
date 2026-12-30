@@ -3,9 +3,10 @@ import { useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router";
 
 import { api, type Comparison, type Project, type Purpose, type Run } from "./api";
+import { getLanguage, t, type Key } from "./i18n";
 import { ErrorText, Loading } from "./shared";
 
-const CATEGORIES: Record<string, string> = {
+const CATEGORIES: Record<string, Key> = {
   page: "Pagine",
   access: "Accesso",
   content: "Titoli",
@@ -17,10 +18,15 @@ const CATEGORIES: Record<string, string> = {
   api: "API",
   workflow: "Processi",
 };
-const SEVERITY: Record<string, string> = { high: "Alta", medium: "Media", low: "Bassa" };
+const SEVERITY: Record<string, Key> = { high: "Alta", medium: "Media", low: "Bassa" };
+
+function label(names: Record<string, Key>, value: string) {
+  const name = names[value];
+  return name ? t(name) : value;
+}
 
 const describe = (run: Run) =>
-  `${run.target_origin}${run.role_label ? `, ${run.role_label}` : ""}, ${new Date(run.created_at).toLocaleString("it")}`;
+  `${run.target_origin}${run.role_label ? `, ${run.role_label}` : ""}, ${new Date(run.created_at).toLocaleString(getLanguage())}`;
 
 function CompareForm({ project, runs }: { project: Project; runs: Run[] }) {
   const queryClient = useQueryClient();
@@ -42,8 +48,7 @@ function CompareForm({ project, runs }: { project: Project; runs: Run[] }) {
   if (sources.length === 0 || rebuilt.length === 0) {
     return (
       <p>
-        Servono una discovery completata dell'applicazione da analizzare e una della sua
-        ricostruzione. Aggiungi la ricostruzione come target e analizzala con lo stesso ruolo.
+        {t("Servono una discovery completata dell'applicazione da analizzare e una della sua ricostruzione. Aggiungi la ricostruzione come target e analizzala con lo stesso ruolo.")}
       </p>
     );
   }
@@ -55,7 +60,7 @@ function CompareForm({ project, runs }: { project: Project; runs: Run[] }) {
       }}
     >
       <label>
-        Sorgente
+        {t("Sorgente")}
         <select value={source} onChange={(e) => setSource(e.target.value)}>
           {sources.map((run) => (
             <option key={run.id} value={run.id}>
@@ -65,7 +70,7 @@ function CompareForm({ project, runs }: { project: Project; runs: Run[] }) {
         </select>
       </label>
       <label>
-        Ricostruzione
+        {t("Ricostruzione")}
         <select value={other} onChange={(e) => setOther(e.target.value)}>
           {rebuilt.map((run) => (
             <option key={run.id} value={run.id}>
@@ -75,7 +80,7 @@ function CompareForm({ project, runs }: { project: Project; runs: Run[] }) {
         </select>
       </label>
       <ErrorText error={compare.error} />
-      <button disabled={compare.isPending}>Confronta</button>
+      <button disabled={compare.isPending}>{t("Confronta")}</button>
     </form>
   );
 }
@@ -83,31 +88,35 @@ function CompareForm({ project, runs }: { project: Project; runs: Run[] }) {
 function Report({ comparison }: { comparison: Comparison }) {
   const { functional_pass_rate: rates, visual_similarity: visual } = comparison.metrics;
   return (
-    <section aria-label="Risultato del confronto">
-      <h2>Confronto del {new Date(comparison.created_at).toLocaleString("it")}</h2>
+    <section aria-label={t("Risultato del confronto")}>
+      <h2>
+        {t("Confronto del {date}", {
+          date: new Date(comparison.created_at).toLocaleString(getLanguage()),
+        })}
+      </h2>
       <dl>
         {Object.entries(rates).map(([category, rate]) => (
           <div key={category} className="row">
-            <dt>{CATEGORIES[category] ?? category}</dt>
+            <dt>{label(CATEGORIES, category)}</dt>
             <dd className={rate.passed === rate.total ? "ok" : "problem"}>
-              {rate.passed} controlli su {rate.total}
+              {t("{passed} controlli su {total}", rate)}
             </dd>
           </div>
         ))}
         {visual.average !== null && (
           <div className="row">
-            <dt>Somiglianza visiva media</dt>
+            <dt>{t("Somiglianza visiva media")}</dt>
             <dd>{(visual.average * 100).toFixed(1)}%</dd>
           </div>
         )}
       </dl>
-      <h3>Correzioni proposte</h3>
-      {comparison.corrective_tasks.length === 0 && <p>Nessuna differenza nei controlli eseguiti.</p>}
+      <h3>{t("Correzioni proposte")}</h3>
+      {comparison.corrective_tasks.length === 0 && <p>{t("Nessuna differenza nei controlli eseguiti.")}</p>}
       <ul className="list separated">
         {comparison.corrective_tasks.map((task) => (
           <li key={task.id}>
             <strong>{task.title}</strong>
-            <span className="badge">Gravità: {SEVERITY[task.severity] ?? task.severity}</span>
+            <span className="badge">{t("Gravità")}: {label(SEVERITY, task.severity)}</span>
             <ul>
               {task.criteria.map((criterion) => (
                 <li key={criterion}>{criterion}</li>
@@ -118,7 +127,9 @@ function Report({ comparison }: { comparison: Comparison }) {
       </ul>
       {comparison.warnings.length > 0 && (
         <details>
-          <summary>Limiti di questo confronto ({comparison.warnings.length})</summary>
+          <summary>
+            {t("Limiti di questo confronto ({count})", { count: comparison.warnings.length })}
+          </summary>
           <ul>
             {comparison.warnings.map((warning) => (
               <li key={warning}>{warning}</li>
@@ -141,7 +152,7 @@ export function ComparisonPage() {
   return (
     <>
       <section aria-labelledby="compare">
-        <h2 id="compare">Nuovo confronto</h2>
+        <h2 id="compare">{t("Nuovo confronto")}</h2>
         <Loading pending={runs.isPending} error={runs.error} />
         {runs.data && <CompareForm project={project} runs={runs.data} />}
       </section>

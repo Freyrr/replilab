@@ -2,7 +2,9 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+
+from app.core.i18n import Translated, TranslatedName, localize, tr
 
 RunStatus = Literal[
     "created",
@@ -106,11 +108,16 @@ class RunRead(BaseModel):
     stop_request: str | None
     human_request: HumanRequest | None
     has_session: bool
-    gaps: list[str]
-    error: str | None
+    gaps: list[Translated]
+    error: Translated | None
     created_at: datetime
     finished_at: datetime | None
     progress: RunProgress = Field(default_factory=RunProgress)
+
+    @field_validator("human_request")
+    @classmethod
+    def translate(cls, request: HumanRequest | None) -> HumanRequest | None:
+        return request and request.model_copy(update={"message": tr(request.message)})
 
 
 class CrawlItemRead(BaseModel):
@@ -119,7 +126,7 @@ class CrawlItemRead(BaseModel):
     url: str
     depth: int
     status: str
-    detail: str | None
+    detail: Translated | None
 
 
 class EvidenceRead(BaseModel):
@@ -165,7 +172,7 @@ class ActionRead(BaseModel):
     run_id: UUID
     page_id: UUID
     kind: str
-    label: str
+    label: TranslatedName
     page_url: str
     method: str
     endpoint: str
@@ -174,3 +181,9 @@ class ActionRead(BaseModel):
     status: ActionStatus
     result: dict[str, Any]
     executed_at: datetime | None
+
+    @field_validator("result")
+    @classmethod
+    def translate(cls, result: dict[str, Any]) -> dict[str, Any]:
+        translated: dict[str, Any] = localize(result, frozenset({"error"}))
+        return translated

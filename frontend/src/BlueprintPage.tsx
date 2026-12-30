@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router";
 
 import { api, type Project, type Ratio } from "./api";
+import { getLanguage, t, type Key } from "./i18n";
 import { ErrorText, Loading } from "./shared";
 
-const METRICS: [string, string][] = [
+const METRICS: [string, Key][] = [
   ["page_coverage", "Pagine visitate"],
   ["page_type_coverage", "Tipi di pagina visitati"],
   ["interaction_coverage", "Azioni eseguite"],
@@ -34,7 +35,7 @@ export function BlueprintPage() {
   return (
     <>
       <section aria-labelledby="coverage">
-        <h2 id="coverage">Copertura</h2>
+        <h2 id="coverage">{t("Copertura")}</h2>
         <Loading pending={coverage.isPending} error={coverage.error} />
         {coverage.data && (
           <dl>
@@ -42,11 +43,15 @@ export function BlueprintPage() {
               const metric = coverage.data[key] as Ratio;
               return (
                 <div key={key} className="row">
-                  <dt>{label}</dt>
+                  <dt>{t(label)}</dt>
                   <dd>
                     {metric.ratio === null
-                      ? "Nessun dato"
-                      : `${metric.value} su ${metric.total} (${Math.round(metric.ratio * 100)}%)`}
+                      ? t("Nessun dato")
+                      : t("{value} su {total} ({percent}%)", {
+                          value: metric.value,
+                          total: metric.total,
+                          percent: Math.round(metric.ratio * 100),
+                        })}
                   </dd>
                 </div>
               );
@@ -58,7 +63,7 @@ export function BlueprintPage() {
         <h2 id="blueprints">Reconstruction Blueprint</h2>
         <ErrorText error={create.error} />
         <button disabled={create.isPending} onClick={() => create.mutate()}>
-          {create.isPending ? "Generazione…" : "Genera nuova versione"}
+          {create.isPending ? t("Generazione…") : t("Genera nuova versione")}
         </button>
         <Loading pending={blueprints.isPending} error={blueprints.error} />
         <ul className="list separated">
@@ -66,17 +71,17 @@ export function BlueprintPage() {
             <li key={item.id}>
               <div className="row">
                 <div>
-                  <strong>Versione {item.number}</strong>
+                  <strong>{t("Versione {number}", { number: item.number })}</strong>
                   <p className="hint">
-                    {new Date(item.created_at).toLocaleString("it")} · {item.summary.files} file,{" "}
-                    {item.summary.evidence} evidenze
+                    {new Date(item.created_at).toLocaleString(getLanguage())} ·{" "}
+                    {t("{files} file, {evidence} evidenze", item.summary)}
                   </p>
                   <p className={item.valid ? "ok" : "problem"}>
-                    {item.valid ? "Controlli superati" : item.problems.join("; ")}
+                    {item.valid ? t("Controlli superati") : item.problems.join("; ")}
                   </p>
                 </div>
                 <a href={`/api/v1/blueprints/${item.id}/export`} download>
-                  Scarica ZIP
+                  {t("Scarica ZIP")}
                 </a>
               </div>
             </li>

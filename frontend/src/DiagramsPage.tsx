@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router";
 
 import { api, type Finding, type Project, type Relation } from "./api";
+import { t } from "./i18n";
 import { Loading } from "./shared";
 
 const COLORS: Record<string, string> = {
@@ -67,11 +68,10 @@ function FindingGraph({ findings, relations }: { findings: Finding[]; relations:
 
   return (
     <>
-      {failed && <p className="problem">Non è stato possibile disegnare il grafo.</p>}
-      <div ref={container} className="canvas tall" role="img" aria-label="Grafo delle relazioni" />
+      {failed && <p className="problem">{t("Non è stato possibile disegnare il grafo.")}</p>}
+      <div ref={container} className="canvas tall" role="img" aria-label={t("Grafo delle relazioni")} />
       <p className="hint">
-        Blu: funzionalità. Marrone: API. Verde: entità. Viola: processi. Tratteggio: relazione
-        dedotta.
+        {t("Blu: funzionalità. Marrone: API. Verde: entità. Viola: processi. Tratteggio: relazione dedotta.")}
       </p>
     </>
   );
@@ -108,7 +108,7 @@ function ErDiagram({ projectId }: { projectId: string }) {
     <>
       <Loading pending={source.isPending} error={source.error} />
       {failed && <pre>{source.data}</pre>}
-      <div ref={container} className="diagram" role="img" aria-label="Diagramma entità-relazioni" />
+      <div ref={container} className="diagram" role="img" aria-label={t("Diagramma entità-relazioni")} />
     </>
   );
 }
@@ -148,10 +148,10 @@ function Bpmn({ workflow }: { workflow: Finding }) {
     <>
       <h3>{workflow.name}</h3>
       <Loading pending={source.isPending} error={source.error} />
-      {failed && <p className="problem">Non è stato possibile disegnare il processo.</p>}
+      {failed && <p className="problem">{t("Non è stato possibile disegnare il processo.")}</p>}
       <div ref={container} className="canvas paper" role="img" aria-label={workflow.name} />
       <a href={`/api/v1/workflows/${workflow.id}/diagram.bpmn`} download={`${workflow.name}.bpmn`}>
-        Scarica BPMN
+        {t("Scarica BPMN")}
       </a>
     </>
   );
@@ -177,20 +177,20 @@ export function DiagramsPage() {
       />
     );
   }
-  if (findings.data.length === 0) return <p>Nessun risultato: avvia una discovery.</p>;
+  if (findings.data.length === 0) return <p>{t("Nessun risultato: avvia una discovery.")}</p>;
   return (
     <>
       <section aria-labelledby="graph">
-        <h2 id="graph">Relazioni</h2>
+        <h2 id="graph">{t("Relazioni")}</h2>
         <FindingGraph findings={findings.data} relations={relations.data} />
       </section>
       <section aria-labelledby="er">
-        <h2 id="er">Entità</h2>
+        <h2 id="er">{t("Entità")}</h2>
         <ErDiagram projectId={project.id} />
       </section>
       <section aria-labelledby="workflows">
-        <h2 id="workflows">Processi</h2>
-        {workflows?.length === 0 && <p>Nessun processo individuato.</p>}
+        <h2 id="workflows">{t("Processi")}</h2>
+        {workflows?.length === 0 && <p>{t("Nessun processo individuato.")}</p>}
         {workflows?.map((workflow) => <Bpmn key={workflow.id} workflow={workflow} />)}
       </section>
       <section aria-labelledby="files">
@@ -204,7 +204,7 @@ export function DiagramsPage() {
           {["domain", "application", "shapes"].map((name) => (
             <li key={name}>
               <a href={`/api/v1/projects/${project.id}/ontology/${name}.ttl`} download={`${name}.ttl`}>
-                Ontologia: {name}.ttl
+                {t("Ontologia")}: {name}.ttl
               </a>
             </li>
           ))}

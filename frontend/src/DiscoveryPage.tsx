@@ -3,9 +3,10 @@ import { useState, type FormEvent } from "react";
 import { Link, useOutletContext } from "react-router";
 
 import { api, type Project, type Run, type RunStatus } from "./api";
+import { getLanguage, t, type Key } from "./i18n";
 import { ErrorText, Loading } from "./shared";
 
-const STATUS: Record<RunStatus, string> = {
+const STATUS: Record<RunStatus, Key> = {
   created: "Creata",
   queued: "In coda",
   running: "In esecuzione",
@@ -40,7 +41,7 @@ function StartForm({ project }: { project: Project }) {
   if (targets.length === 0) {
     return (
       <p>
-        Serve prima un target: <Link to="..">aggiungilo al progetto</Link>.
+        {t("Serve prima un target:")} <Link to="..">{t("aggiungilo al progetto")}</Link>.
       </p>
     );
   }
@@ -57,23 +58,23 @@ function StartForm({ project }: { project: Project }) {
           {targets.map((item) => (
             <option key={item.id} value={item.id}>
               {item.origin}
-              {item.purpose === "reconstruction" ? " (ricostruzione)" : ""}
+              {item.purpose === "reconstruction" && ` (${t("ricostruzione")})`}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Ruolo dell'account che userai (facoltativo)
+        {t("Ruolo dell'account che userai (facoltativo)")}
         <input
           value={role}
           onChange={(e) => setRole(e.target.value)}
           maxLength={60}
-          placeholder="Es. admin"
+          placeholder={t("Es. admin")}
         />
       </label>
       <div className="columns">
         <label>
-          Pagine al massimo
+          {t("Pagine al massimo")}
           <input
             type="number"
             min={1}
@@ -84,7 +85,7 @@ function StartForm({ project }: { project: Project }) {
           />
         </label>
         <label>
-          Profondità dei link
+          {t("Profondità dei link")}
           <input
             type="number"
             min={0}
@@ -96,7 +97,7 @@ function StartForm({ project }: { project: Project }) {
         </label>
       </div>
       <ErrorText error={start.error} />
-      <button disabled={start.isPending}>Avvia discovery</button>
+      <button disabled={start.isPending}>{t("Avvia discovery")}</button>
     </form>
   );
 }
@@ -127,8 +128,10 @@ function HumanRequest({ run, onDone }: { run: Run; onDone: () => void }) {
         <strong>{request.message}</strong>
       </p>
       <p className="hint">
-        I dati vengono inviati solo a {new URL(request.form_action).origin}, cifrati fino all'uso e poi cancellati.
-        Usa un account di test.
+        {t(
+          "I dati vengono inviati solo a {origin}, cifrati fino all'uso e poi cancellati. Usa un account di test.",
+          { origin: new URL(request.form_action).origin },
+        )}
       </p>
       {request.fields.map((field) => (
         <label key={field.name}>
@@ -144,14 +147,14 @@ function HumanRequest({ run, onDone }: { run: Run; onDone: () => void }) {
       ))}
       <ErrorText error={answer.error} />
       <div className="actions">
-        <button disabled={answer.isPending}>Invia</button>
+        <button disabled={answer.isPending}>{t("Invia")}</button>
         <button
           type="button"
           className="secondary"
           disabled={answer.isPending}
           onClick={() => answer.mutate({ skip: true })}
         >
-          Continua senza accesso
+          {t("Continua senza accesso")}
         </button>
       </div>
     </form>
@@ -187,24 +190,29 @@ function RunCard({ run, projectId }: { run: Run; projectId: string }) {
   const { done, pending, failed, skipped } = run.progress;
 
   return (
-    <section aria-label={`Discovery di ${run.target_origin}`}>
+    <section aria-label={t("Discovery di {origin}", { origin: run.target_origin })}>
       <div className="row">
         <div>
           <strong>{run.target_origin}</strong>
           {run.role_label && <span className="badge">{run.role_label}</span>}
-          {run.target_purpose === "reconstruction" && <span className="badge">Ricostruzione</span>}
-          <p className="hint">{new Date(run.created_at).toLocaleString("it")}</p>
+          {run.target_purpose === "reconstruction" && <span className="badge">{t("Ricostruzione")}</span>}
+          <p className="hint">{new Date(run.created_at).toLocaleString(getLanguage())}</p>
         </div>
-        <strong role="status">{run.stop_request ? "Arresto in corso…" : STATUS[run.status]}</strong>
+        <strong role="status">{t(run.stop_request ? "Arresto in corso…" : STATUS[run.status])}</strong>
       </div>
       <p>
-        {done} pagine visitate, {pending} in coda, {skipped} saltate, {failed} con errori
+        {t("{done} pagine visitate, {pending} in coda, {skipped} saltate, {failed} con errori", {
+          done,
+          pending,
+          skipped,
+          failed,
+        })}
       </p>
       {run.error && <p className="problem">{run.error}</p>}
       {run.status === "waiting_for_human" && <HumanRequest run={run} onDone={refresh} />}
       {run.gaps.length > 0 && (
         <details>
-          <summary>Cosa non è stato esplorato ({run.gaps.length})</summary>
+          <summary>{t("Cosa non è stato esplorato ({count})", { count: run.gaps.length })}</summary>
           <ul>
             {run.gaps.map((gap) => (
               <li key={gap}>{gap}</li>
@@ -216,24 +224,24 @@ function RunCard({ run, projectId }: { run: Run; projectId: string }) {
       <div className="actions">
         {(run.status === "running" || run.status === "queued") && (
           <button className="secondary" onClick={() => control.mutate("pause")}>
-            Sospendi
+            {t("Sospendi")}
           </button>
         )}
         {(run.status === "paused" || run.status === "failed") && (
-          <button onClick={() => control.mutate("resume")}>Riprendi</button>
+          <button onClick={() => control.mutate("resume")}>{t("Riprendi")}</button>
         )}
         {!FINISHED.includes(run.status) && (
           <button className="danger" onClick={() => control.mutate("cancel")}>
-            Annulla
+            {t("Annulla")}
           </button>
         )}
         {run.has_session && !WORKING.includes(run.status) && (
           <button className="secondary" onClick={() => revoke.mutate()}>
-            Elimina sessione salvata
+            {t("Elimina sessione salvata")}
           </button>
         )}
         <button className="secondary" onClick={() => setShowUrls(!showUrls)}>
-          {showUrls ? "Nascondi indirizzi" : "Mostra indirizzi"}
+          {showUrls ? t("Nascondi indirizzi") : t("Mostra indirizzi")}
         </button>
       </div>
       {showUrls && <UrlList runId={run.id} />}
@@ -254,8 +262,8 @@ export function DiscoveryPage() {
   return (
     <>
       <section aria-labelledby="new-run">
-        <h2 id="new-run">Nuova discovery</h2>
-        {active ? <p>C'è già una discovery aperta.</p> : <StartForm project={project} />}
+        <h2 id="new-run">{t("Nuova discovery")}</h2>
+        {active ? <p>{t("C'è già una discovery aperta.")}</p> : <StartForm project={project} />}
       </section>
       <Loading pending={runs.isPending} error={runs.error} />
       {runs.data?.map((run) => <RunCard key={run.id} run={run} projectId={project.id} />)}

@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.core.i18n import localize, tr, tr_name
+
 SCHEMA_VERSION = "1.0"
 FindingStatus = Literal["observed", "inferred", "hypothesis", "verified", "rejected"]
 DraftStatus = Literal["observed", "inferred", "hypothesis"]
@@ -215,6 +217,23 @@ class FindingRead(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+    @model_validator(mode="after")
+    def translate(self) -> "FindingRead":
+        self.name, self.description = tr_name(self.name), tr(self.description)
+        attributes = self.attributes
+        if isinstance(attributes, FeatureAttributes):
+            attributes.roles = [tr(role) for role in attributes.roles]
+        elif isinstance(attributes, UseCaseAttributes):
+            attributes.actors = [tr(role) for role in attributes.actors]
+            attributes.preconditions = [tr(step) for step in attributes.preconditions]
+            attributes.steps = [tr(step) for step in attributes.steps]
+            attributes.postconditions = [tr(step) for step in attributes.postconditions]
+        elif isinstance(attributes, PermissionAttributes):
+            role, separator, feature = self.name.partition(": ")
+            self.name = tr(role) + separator + tr_name(feature)
+            attributes.role = tr(attributes.role)
+        return self
+
 
 class RelationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -226,6 +245,11 @@ class RelationRead(BaseModel):
     status: DraftStatus
     evidence: list[UUID]
     attributes: dict[str, Any]
+
+    @model_validator(mode="after")
+    def translate(self) -> "RelationRead":
+        self.attributes = localize(self.attributes, frozenset({"reason"}))
+        return self
 
 
 class ReviewCreate(BaseModel):

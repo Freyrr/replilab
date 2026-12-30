@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchReadiness } from "./health";
+import { t } from "./i18n";
 
-const DATABASE = { ok: "Raggiungibile", unavailable: "Non raggiungibile" };
-const MIGRATIONS = { ok: "Aggiornate", pending: "Da applicare", unknown: "Non verificabili" };
+const DATABASE = { ok: "Raggiungibile", unavailable: "Non raggiungibile" } as const;
+const MIGRATIONS = { ok: "Aggiornate", pending: "Da applicare", unknown: "Non verificabili" } as const;
 
 function Row({ label, value, ok }: { label: string; value: string; ok: boolean }) {
   return (
@@ -24,24 +25,24 @@ export function SystemStatus() {
 
   return (
     <section aria-labelledby="system">
-      <h2 id="system">Stato del sistema</h2>
-      {readiness.isPending && <p>Verifica in corso…</p>}
+      <h2 id="system">{t("Stato del sistema")}</h2>
+      {readiness.isPending && <p>{t("Verifica in corso…")}</p>}
       {readiness.isError && (
         <p role="alert" className="problem">
-          API non raggiungibile. Nuovo tentativo automatico tra pochi secondi.
+          {t("API non raggiungibile. Nuovo tentativo automatico tra pochi secondi.")}
         </p>
       )}
       {readiness.isSuccess && (
         <dl>
-          <Row label="API" value="Raggiungibile" ok />
+          <Row label="API" value={t("Raggiungibile")} ok />
           <Row
             label="Database"
-            value={DATABASE[readiness.data.database]}
+            value={t(DATABASE[readiness.data.database])}
             ok={readiness.data.database === "ok"}
           />
           <Row
-            label="Migrazioni"
-            value={MIGRATIONS[readiness.data.migrations]}
+            label={t("Migrazioni")}
+            value={t(MIGRATIONS[readiness.data.migrations])}
             ok={readiness.data.migrations === "ok"}
           />
         </dl>

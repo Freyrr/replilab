@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
 import { api, type Purpose } from "./api";
+import { t } from "./i18n";
 
 export function TargetForm({ projectId }: { projectId: string }) {
   const [url, setUrl] = useState("");
@@ -33,7 +34,7 @@ export function TargetForm({ projectId }: { projectId: string }) {
   return (
     <form onSubmit={submit}>
       <label>
-        URL iniziale
+        {t("URL iniziale")}
         <input
           type="url"
           value={url}
@@ -45,25 +46,23 @@ export function TargetForm({ projectId }: { projectId: string }) {
         />
       </label>
       <p id="url-help" className="hint">
-        Viene autorizzato solo questo indirizzo: sottodomini e altre porte vanno aggiunti a parte.
-        Se il sito usa API o script su un altro indirizzo, aggiungilo come servizio collegato. Se
-        si accede da un altro indirizzo, aggiungilo come sito di accesso.
+        {t("Viene autorizzato solo questo indirizzo: sottodomini e altre porte vanno aggiunti a parte. Se il sito usa API o script su un altro indirizzo, aggiungilo come servizio collegato. Se si accede da un altro indirizzo, aggiungilo come sito di accesso.")}
       </p>
       <label>
-        Ruolo del sito
+        {t("Ruolo del sito")}
         <select value={purpose} onChange={(e) => setPurpose(e.target.value as Purpose)}>
-          <option value="source">Applicazione da analizzare</option>
-          <option value="reconstruction">Ricostruzione da confrontare</option>
-          <option value="resource">Servizio collegato (API o CDN), non esplorato</option>
-          <option value="login">Sito di accesso (SSO), usato solo per entrare</option>
+          <option value="source">{t("Applicazione da analizzare")}</option>
+          <option value="reconstruction">{t("Ricostruzione da confrontare")}</option>
+          <option value="resource">{t("Servizio collegato (API o CDN), non esplorato")}</option>
+          <option value="login">{t("Sito di accesso (SSO), usato solo per entrare")}</option>
         </select>
       </label>
       <label>
-        Base dell'autorizzazione
+        {t("Base dell'autorizzazione")}
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Es. sito di mia proprietà"
+          placeholder={t("Es. sito di mia proprietà")}
           maxLength={500}
           required
         />
@@ -76,17 +75,17 @@ export function TargetForm({ projectId }: { projectId: string }) {
           required
         />
         {purpose === "resource"
-          ? "Confermo che l'applicazione usa questo servizio e che posso contattarlo durante l'analisi"
+          ? t("Confermo che l'applicazione usa questo servizio e che posso contattarlo durante l'analisi")
           : purpose === "login"
-            ? "Confermo di poter usare questo sito per accedere all'applicazione con il mio account"
-            : "Confermo di essere autorizzato ad analizzare questo sito"}
+            ? t("Confermo di poter usare questo sito per accedere all'applicazione con il mio account")
+            : t("Confermo di essere autorizzato ad analizzare questo sito")}
       </label>
       {add.isError && (
         <p role="alert" className="problem">
           {add.error.message}
         </p>
       )}
-      <button disabled={add.isPending}>{add.isPending ? "Verifica…" : "Autorizza target"}</button>
+      <button disabled={add.isPending}>{add.isPending ? t("Verifica…") : t("Autorizza target")}</button>
     </form>
   );
 }

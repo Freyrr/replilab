@@ -3,6 +3,7 @@
 from collections import defaultdict
 from typing import Any
 
+from app.core.i18n import tr
 from app.domain.analysis.snapshot import Snapshot
 from app.persistence.models import CrawlItem
 from app.services.crawler.urls import path_template
@@ -45,9 +46,9 @@ def coverage(snapshot: Snapshot, items: list[CrawlItem], model: Model) -> dict[s
             sum(f.status == "verified" for f in model.findings), len(model.findings)
         ),
         "not_explored": sorted(
-            f"{item.url}: {item.detail or item.status}"
+            f"{item.url}: {tr(item.detail or item.status)}"
             for item in items
             if item.status not in ("done",) and item.url not in visited
         ),
-        "gaps": sorted({gap for run in snapshot.runs for gap in run.gaps}),
+        "gaps": sorted({tr(gap) for run in snapshot.runs for gap in run.gaps}),
     }

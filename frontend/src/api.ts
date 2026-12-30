@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 export type Purpose = "source" | "reconstruction" | "resource" | "login";
 
 export interface AuthSession {
@@ -237,9 +239,9 @@ async function errorMessage(response: Response): Promise<string> {
   const body: unknown = await response.json().catch(() => null);
   if (typeof body === "object" && body !== null && "detail" in body) {
     if (typeof body.detail === "string") return body.detail;
-    return "Alcuni dati non sono validi. Controlla i campi e riprova.";
+    return t("Alcuni dati non sono validi. Controlla i campi e riprova.");
   }
-  return `Operazione non riuscita (codice ${response.status}).`;
+  return t("Operazione non riuscita (codice {status}).", { status: response.status });
 }
 
 const CSRF_KEY = "replilab-csrf";
@@ -270,7 +272,7 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("API non raggiungibile.", 0);
+    throw new ApiError(t("API non raggiungibile."), 0);
   }
   if (response.status === 401) setCsrfToken("");
   // 403: il token CSRF è di una sessione precedente, per esempio dopo un accesso in un'altra scheda.

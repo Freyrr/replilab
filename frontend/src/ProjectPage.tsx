@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router";
 
 import { api, type Project, type ProjectInput, type ProjectSettings, type Target } from "./api";
+import { t } from "./i18n";
 import { ProjectForm } from "./ProjectForm";
 import { ReadRequests } from "./ReadRequests";
 import { ErrorText } from "./shared";
@@ -24,10 +25,10 @@ function TargetItem({ projectId, target }: { projectId: string; target: Target }
     <li className="row">
       <div>
         <strong>{target.start_url}</strong>
-        {target.purpose === "reconstruction" && <span className="badge">Ricostruzione</span>}
-        {target.purpose === "resource" && <span className="badge">Servizio collegato</span>}
-        {target.purpose === "login" && <span className="badge">Sito di accesso</span>}
-        {target.private_exception && <span className="badge">Rete privata</span>}
+        {target.purpose === "reconstruction" && <span className="badge">{t("Ricostruzione")}</span>}
+        {target.purpose === "resource" && <span className="badge">{t("Servizio collegato")}</span>}
+        {target.purpose === "login" && <span className="badge">{t("Sito di accesso")}</span>}
+        {target.private_exception && <span className="badge">{t("Rete privata")}</span>}
         <p className="hint">{target.authorization_note}</p>
         {remove.isError && (
           <p role="alert" className="problem">
@@ -38,12 +39,12 @@ function TargetItem({ projectId, target }: { projectId: string; target: Target }
       <button
         className="secondary"
         disabled={remove.isPending}
-        aria-label={`Revoca ${target.origin}`}
+        aria-label={t("Revoca {name}", { name: target.origin })}
         onClick={() => {
-          if (window.confirm(`Revocare l'autorizzazione per ${target.origin}?`)) remove.mutate();
+          if (window.confirm(t("Revocare l'autorizzazione per {origin}?", { origin: target.origin }))) remove.mutate();
         }}
       >
-        Revoca
+        {t("Revoca")}
       </button>
     </li>
   );
@@ -90,9 +91,9 @@ function ProjectDetails({ project }: { project: Project }) {
   return (
     <>
       <section aria-labelledby="targets">
-        <h2 id="targets">Target autorizzati</h2>
+        <h2 id="targets">{t("Target autorizzati")}</h2>
         {project.targets.length === 0 ? (
-          <p>Nessun target. Aggiungine uno per poter avviare l'analisi.</p>
+          <p>{t("Nessun target. Aggiungine uno per poter avviare l'analisi.")}</p>
         ) : (
           <ul className="list">
             {project.targets.map((target) => (
@@ -102,12 +103,12 @@ function ProjectDetails({ project }: { project: Project }) {
         )}
       </section>
       <section aria-labelledby="new-target">
-        <h2 id="new-target">Aggiungi target</h2>
+        <h2 id="new-target">{t("Aggiungi target")}</h2>
         <TargetForm projectId={project.id} />
       </section>
       <ReadRequests projectId={project.id} />
       <section aria-labelledby="manage">
-        <h2 id="manage">Gestione progetto</h2>
+        <h2 id="manage">{t("Gestione progetto")}</h2>
         <label className="check">
           <input
             type="checkbox"
@@ -115,45 +116,47 @@ function ProjectDetails({ project }: { project: Project }) {
             disabled={writes.isPending}
             onChange={(event) => {
               const enabled = event.target.checked;
-              const question =
-                "Permettere azioni con effetti? Ognuna richiederà comunque la tua approvazione. " +
-                "Usa solo un ambiente di test.";
+              const question = t(
+                "Permettere azioni con effetti? Ognuna richiederà comunque la tua approvazione. Usa solo un ambiente di test.",
+              );
               if (!enabled || window.confirm(question)) writes.mutate(enabled);
             }}
           />
-          Consenti azioni con effetti, una approvazione alla volta
+          {t("Consenti azioni con effetti, una approvazione alla volta")}
         </label>
         <ErrorText error={writes.error} />
         <label>
-          Elimina i dati raccolti
+          {t("Elimina i dati raccolti")}
           <select
             value={project.retention_days ?? ""}
             disabled={retention.isPending}
             onChange={(event) => {
               const days = event.target.value ? Number(event.target.value) : null;
               const question =
-                `Eliminare in automatico i dati dopo ${days} giorni? Discovery, prove e Blueprint ` +
-                "già più vecchi vengono eliminati entro un'ora. Non si può annullare.";
-              if (days === null || window.confirm(question)) retention.mutate(days);
+                days &&
+                t(
+                  "Eliminare in automatico i dati dopo {days} giorni? Discovery, prove e Blueprint già più vecchi vengono eliminati entro un'ora. Non si può annullare.",
+                  { days },
+                );
+              if (!question || window.confirm(question)) retention.mutate(days);
             }}
           >
-            <option value="">Mai</option>
+            <option value="">{t("Mai")}</option>
             {retentionChoices(project.retention_days).map((days) => (
               <option key={days} value={days}>
-                Dopo {days} giorni
+                {t("Dopo {days} giorni", { days })}
               </option>
             ))}
           </select>
         </label>
         <p className="hint">
-          Vale per discovery, prove e per i Blueprint che le contengono. Gli elementi confermati o
-          scartati da una persona restano, senza le prove eliminate.
+          {t("Vale per discovery, prove e per i Blueprint che le contengono. Gli elementi confermati o scartati da una persona restano, senza le prove eliminate.")}
         </p>
         <ErrorText error={retention.error} />
         {editing && (
           <ProjectForm
             initial={project}
-            submitLabel="Salva"
+            submitLabel={t("Salva")}
             pending={update.isPending}
             error={update.error}
             onSubmit={update.mutate}
@@ -172,17 +175,19 @@ function ProjectDetails({ project }: { project: Project }) {
               setEditing(!editing);
             }}
           >
-            {editing ? "Annulla" : "Modifica"}
+            {editing ? t("Annulla") : t("Modifica")}
           </button>
           <button
             className="danger"
             disabled={remove.isPending}
             onClick={() => {
-              const question = `Eliminare "${project.name}" e i suoi target? Non si può annullare.`;
+              const question = t('Eliminare "{name}" e i suoi target? Non si può annullare.', {
+                name: project.name,
+              });
               if (window.confirm(question)) remove.mutate();
             }}
           >
-            Elimina progetto
+            {t("Elimina progetto")}
           </button>
         </div>
       </section>

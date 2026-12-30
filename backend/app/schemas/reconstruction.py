@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.core.i18n import Translated
+
 
 class BlueprintRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -13,7 +15,7 @@ class BlueprintRead(BaseModel):
     schema_version: str
     content_hash: str
     valid: bool
-    problems: list[str]
+    problems: list[Translated]
     summary: dict[str, Any]
     created_at: datetime
 
@@ -32,7 +34,7 @@ class ComparisonRead(BaseModel):
     source_run_id: UUID
     reconstruction_run_id: UUID
     metrics: dict[str, Any]
-    warnings: list[str]
+    warnings: list[Translated]
     checks: list[dict[str, Any]]
     corrective_tasks: list[dict[str, Any]] = []
     created_at: datetime

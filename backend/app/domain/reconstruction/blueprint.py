@@ -12,6 +12,7 @@ from uuid import UUID
 
 import yaml
 
+from app.core.i18n import localize, tr, tr_lines
 from app.domain.analysis.coverage import coverage
 from app.domain.analysis.snapshot import Snapshot
 from app.domain.reconstruction import planning
@@ -58,6 +59,9 @@ _FOLDERS = {
     "http_response": "evidence/http",
     "user_interaction": "evidence/interactions",
 }
+
+# Dove i requisiti, i task e i casi di test contengono testo da leggere.
+_TEXTS = frozenset({"title", "given", "when", "then", "acceptance"})
 
 
 class Blueprint:
@@ -132,7 +136,12 @@ class Blueprint:
         self._json(
             "discovery/sitemap.json",
             [
-                {"url": item.url, "depth": item.depth, "status": item.status, "detail": item.detail}
+                {
+                    "url": item.url,
+                    "depth": item.depth,
+                    "status": item.status,
+                    "detail": item.detail and tr(item.detail),
+                }
                 for item in self._items
             ],
         )
@@ -142,7 +151,7 @@ class Blueprint:
                 {
                     "id": str(page.id),
                     "run_id": str(page.run_id),
-                    "role": self._snapshot.page_role(page),
+                    "role": tr(self._snapshot.page_role(page)),
                     "url": page.url,
                     "template": page.template,
                     "title": page.title,
@@ -214,7 +223,7 @@ class Blueprint:
             "visual/assets-manifest.json",
             {
                 "included": [],
-                "note": "Immagini, font e marchi dell'originale non vengono copiati.",
+                "note": tr("Immagini, font e marchi dell'originale non vengono copiati."),
             },
         )
 
@@ -239,7 +248,9 @@ class Blueprint:
             [item for relation in relations for item in relation.evidence],
         )
         self._text("data-model/er-diagram.mmd", er_diagram(self._model), "%%")
-        self._text("data-model/proposed-schema.sql", planning.proposed_schema(self._model), "--")
+        self._text(
+            "data-model/proposed-schema.sql", tr_lines(planning.proposed_schema(self._model)), "--"
+        )
         for finding, workflow in self._model.workflows():
             name = identifier(workflow.resource)
             self._json(
@@ -293,20 +304,25 @@ class Blueprint:
             self.problems.append(f"Vincoli SHACL non rispettati: {report[:500]}")
 
     def _specifications(self) -> None:
-        cases, tasks = planning.test_cases(self._model), planning.tasks(self._model)
-        self._text("specifications/requirements.md", planning.requirements(self._model))
-        self._text("specifications/architecture.md", planning.architecture(self._model))
-        self._text("specifications/acceptance-criteria.md", planning.acceptance_criteria(cases))
-        self._text("reconstruction/implementation-plan.md", planning.implementation_plan(tasks))
+        cases = localize(planning.test_cases(self._model), _TEXTS)
+        tasks = localize(planning.tasks(self._model), _TEXTS)
+        self._text("specifications/requirements.md", tr_lines(planning.requirements(self._model)))
+        self._text("specifications/architecture.md", tr_lines(planning.architecture(self._model)))
+        self._text(
+            "specifications/acceptance-criteria.md", tr_lines(planning.acceptance_criteria(cases))
+        )
+        self._text(
+            "reconstruction/implementation-plan.md", tr_lines(planning.implementation_plan(tasks))
+        )
         self._json("reconstruction/tasks.json", tasks)
-        self._text("reconstruction/coding-agent-context.md", planning.CODING_CONTEXT)
+        self._text("reconstruction/coding-agent-context.md", tr_lines(planning.CODING_CONTEXT))
         for case in cases:
             self._json(f"validation/test-cases/{case['id']}.json", case)
 
     def _readme(self) -> None:
         self._text(
             "README.md",
-            f"""# Reconstruction Blueprint: {self._project.name}
+            tr_lines(f"""# Reconstruction Blueprint: {self._project.name}
 
 Descrive il comportamento **osservabile** dell'applicazione. Codice server, database e logiche non
 esposte non sono visibili e non sono descritti.
@@ -325,7 +341,7 @@ Il pacchetto non contiene HAR né trace: al loro posto `evidence/http/` conserva
 osservazioni, con i dati sensibili oscurati.
 
 Per iniziare la ricostruzione: `reconstruction/coding-agent-context.md`.
-""",
+"""),
         )
 
     def _validate(self) -> None:
@@ -353,7 +369,7 @@ Per iniziare la ricostruzione: `reconstruction/coding-agent-context.md`.
         manifest = {
             **self._header,
             "validation_status": "invalid" if self.problems else "valid",
-            "problems": self.problems,
+            "problems": [tr(problem) for problem in self.problems],
             "summary": self.summary,
             "software": dict(self._snapshot.runs[-1].versions),
             "files": {

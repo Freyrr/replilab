@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, type ReadRequest } from "./api";
+import { getLanguage, t } from "./i18n";
 import { ErrorText, Loading } from "./shared";
 
 function ReadRequestItem({ projectId, item }: { projectId: string; item: ReadRequest }) {
@@ -15,15 +16,18 @@ function ReadRequestItem({ projectId, item }: { projectId: string; item: ReadReq
     <li className="row">
       <div>
         <strong>POST {item.url}</strong>
-        {item.approved && <span className="badge">Sola lettura</span>}
+        {item.approved && <span className="badge">{t("Sola lettura")}</span>}
         <p className="hint">
-          Vista aprendo {item.from_row && "una riga dell'elenco in "}
-          {item.page_url}
+          {item.from_row
+            ? t("Vista aprendo una riga dell'elenco in {page}", { page: item.page_url })
+            : t("Vista aprendo {page}", { page: item.page_url })}
         </p>
         {last && (
           <p className="hint">
-            {last.approved ? "Approvata" : "Revocata"} da {last.by} il{" "}
-            {new Date(last.at).toLocaleString("it-IT")}
+            {t(last.approved ? "Approvata da {user} il {date}" : "Revocata da {user} il {date}", {
+              user: last.by,
+              date: new Date(last.at).toLocaleString(getLanguage()),
+            })}
           </p>
         )}
         <ErrorText error={decide.error} />
@@ -31,16 +35,16 @@ function ReadRequestItem({ projectId, item }: { projectId: string; item: ReadReq
       <button
         className="secondary"
         disabled={decide.isPending}
-        aria-label={`${item.approved ? "Revoca" : "Approva"} ${item.url}`}
+        aria-label={`${t(item.approved ? "Revoca" : "Approva")} ${item.url}`}
         onClick={() => {
-          const question =
-            `Confermi che POST ${item.url} serve solo a leggere? Replilab non può verificarlo: ` +
-            "se invece scrive, lo farà ogni volta che si apre una pagina. Usa solo un ambiente " +
-            "di test.";
+          const question = t(
+            "Confermi che POST {url} serve solo a leggere? Replilab non può verificarlo: se invece scrive, lo farà ogni volta che si apre una pagina. Usa solo un ambiente di test.",
+            { url: item.url },
+          );
           if (item.approved || window.confirm(question)) decide.mutate();
         }}
       >
-        {item.approved ? "Revoca" : "Approva"}
+        {item.approved ? t("Revoca") : t("Approva")}
       </button>
     </li>
   );
@@ -54,16 +58,14 @@ export function ReadRequests({ projectId }: { projectId: string }) {
 
   return (
     <section aria-labelledby="read-requests">
-      <h2 id="read-requests">Letture tramite POST</h2>
+      <h2 id="read-requests">{t("Letture tramite POST")}</h2>
       <p className="hint">
-        Alcune applicazioni usano richieste POST anche solo per leggere. Replilab le blocca tutte.
-        Qui trovi quelle partite aprendo le pagine e le righe degli elenchi: approva soltanto quelle
-        che sai essere di sola lettura, poi ripeti la discovery.
+        {t("Alcune applicazioni usano richieste POST anche solo per leggere. Replilab le blocca tutte. Qui trovi quelle partite aprendo le pagine e le righe degli elenchi: approva soltanto quelle che sai essere di sola lettura, poi ripeti la discovery.")}
       </p>
       {requests.data === undefined ? (
         <Loading pending={requests.isPending} error={requests.error} />
       ) : requests.data.length === 0 ? (
-        <p>Nessuna richiesta da valutare.</p>
+        <p>{t("Nessuna richiesta da valutare.")}</p>
       ) : (
         <ul className="list">
           {requests.data.map((item) => (

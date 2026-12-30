@@ -1,4 +1,5 @@
 import type { FindingStatus } from "./api";
+import { t, type Key } from "./i18n";
 
 export function ErrorText({ error }: { error: Error | null }) {
   return error ? (
@@ -8,7 +9,7 @@ export function ErrorText({ error }: { error: Error | null }) {
   ) : null;
 }
 
-const STATUS: Record<FindingStatus, string> = {
+const STATUS: Record<FindingStatus, Key> = {
   observed: "Osservato",
   inferred: "Dedotto",
   hypothesis: "Ipotesi",
@@ -17,9 +18,9 @@ const STATUS: Record<FindingStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: FindingStatus }) {
-  return <span className={`badge status-${status}`}>{STATUS[status]}</span>;
+  return <span className={`badge status-${status}`}>{t(STATUS[status])}</span>;
 }
 
 export function Loading({ pending, error }: { pending: boolean; error: Error | null }) {
-  return pending ? <p>Caricamento…</p> : <ErrorText error={error} />;
+  return pending ? <p>{t("Caricamento…")}</p> : <ErrorText error={error} />;
 }

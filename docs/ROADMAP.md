@@ -68,7 +68,8 @@ usano l'app demo del progetto, mai siti pubblici.
   risultano incompleti, e la run lo segnala.
 - Un `GET` che modifica dati sul server non è riconoscibile dal browser.
 - Una discovery vede un solo ruolo: per i permessi servono più discovery.
-- Provider linguistici: solo Ollama.
+- Provider linguistici: solo Ollama; le loro proposte sono in italiano.
+- L'interfaccia è in italiano e in inglese, con i limiti dell'ADR-021.
 
 ## Possibili prossimi passi
 1. Provare lo staging autorizzato di un committente.

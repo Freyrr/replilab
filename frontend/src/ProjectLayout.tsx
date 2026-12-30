@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { NavLink, Link, Outlet, useParams } from "react-router";
 
 import { api } from "./api";
+import { t } from "./i18n";
 import { Loading } from "./shared";
 
 const SECTIONS = [
@@ -27,7 +28,7 @@ export function ProjectLayout() {
     <>
       <p>
         <Link to="/" className="back">
-          ← Tutti i progetti
+          {t("← Tutti i progetti")}
         </Link>
       </p>
       <Loading pending={project.isPending} error={project.error} />
@@ -36,10 +37,10 @@ export function ProjectLayout() {
           <h1>{project.data.name}</h1>
           {project.data.description && <p className="description">{project.data.description}</p>}
           <div className="project">
-            <nav aria-label="Sezioni del progetto" className="tabs">
+            <nav aria-label={t("Sezioni del progetto")} className="tabs">
               {SECTIONS.map(([path, label]) => (
                 <NavLink key={path} to={path} end={path === ""}>
-                  {label}
+                  {t(label)}
                 </NavLink>
               ))}
             </nav>
