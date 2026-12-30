@@ -110,6 +110,6 @@ Chromium si trova solo nell'immagine Docker.
   gli account di prova sono in `demo_app/store.py`
 - `fixtures/demo-rebuild/`: la demo riscritta dal solo Blueprint, per provare il confronto
 - `validation/`: bersagli self-hosted, aspettative e report delle prove su applicazioni reali
-- `site/`: sito del progetto, pubblicato da `.github/workflows/pages.yml`
+- `site/`: sito del progetto in inglese, con la versione italiana in `site/it/`, pubblicato da `.github/workflows/pages.yml`
 - `scripts/check.py`: controlli completi
 - `scripts/validate_realworld.py`: validazione manuale contro bersagli reali locali

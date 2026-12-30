@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replilab</title>
-<meta name="description" content="Replilab analizza applicazioni web autorizzate e ne ricava un progetto verificabile da cui ricostruirle.">
+<meta name="description" content="Replilab analyses web applications you are authorised to study and turns them into a verifiable blueprint for rebuilding them.">
 <meta property="og:title" content="Replilab">
-<meta property="og:description" content="Da un'applicazione web autorizzata a un progetto verificabile da cui ricostruirla.">
+<meta property="og:description" content="From an authorised web application to a verifiable blueprint for rebuilding it.">
+<link rel="alternate" hreflang="en" href="https://freyrr.github.io/replilab/">
+<link rel="alternate" hreflang="it" href="https://freyrr.github.io/replilab/it/">
+<link rel="alternate" hreflang="x-default" href="https://freyrr.github.io/replilab/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 :root{color-scheme:light;--blue:#1440b8;--deep:#0c2a80;--mark:#ffd21f;--ink:#0f1a38;--soft:#e6ecfd;--mut:#515d7c;--line:#cbd5ee}
@@ -52,83 +55,83 @@ footer{display:flex;flex-wrap:wrap;gap:12px 28px;padding:30px max(5vw,20px);colo
 </head>
 <body>
 <header class="band blue" style="padding-top:18px"><div class="in">
-<nav aria-label="Principale"><a class="logo" href="#"><img src="icon.svg" alt="" width="36" height="36">Replilab</a><a href="#come">Come funziona</a><a href="#prove">Prove reali</a><a href="#installa">Installa</a><a href="https://github.com/Freyrr/replilab">GitHub</a></nav>
+<nav aria-label="Main"><a class="logo" href="#"><img src="icon.svg" alt="" width="36" height="36">Replilab</a><a href="#how">How it works</a><a href="#tests">Real-world tests</a><a href="#install">Install</a><a href="https://github.com/Freyrr/replilab">GitHub</a><a href="it/" hreflang="it" lang="it">Italiano</a></nav>
 <div class="hero"><div>
-<h1>Il progetto di un'applicazione web, ricavato usandola</h1>
-<p class="lead">Replilab esplora un'applicazione che sei autorizzato ad analizzare e ne ricava pagine, regole, dati e API. Ogni risultato rimanda alla prova da cui nasce.</p>
-<div class="go"><a href="https://github.com/Freyrr/replilab/archive/refs/tags/1.0.0.zip">Scarica la 1.0.0</a><a href="https://github.com/Freyrr/replilab">Vedi il codice</a></div>
+<h1>The blueprint of a web application, drawn by using it</h1>
+<p class="lead">Replilab explores an application you are authorised to analyse and works out its pages, rules, data and APIs. Every finding links back to the evidence behind it.</p>
+<div class="go"><a href="https://github.com/Freyrr/replilab/archive/refs/tags/1.0.0.zip">Download 1.0.0</a><a href="https://github.com/Freyrr/replilab">View the code</a></div>
 </div>
-<svg viewBox="0 0 640 470" fill="none" stroke="#fff" stroke-width="2.5" role="img" aria-label="Disegno tecnico: da una pagina con un elenco di ordini si ricavano l'entità Ordine, la sua API e una regola ancora da confermare">
+<svg viewBox="0 0 640 470" fill="none" stroke="#fff" stroke-width="2.5" role="img" aria-label="Technical drawing: a page listing orders yields the Order entity, its API and a rule still to be confirmed">
 <rect x="14" y="40" width="336" height="300" rx="9" fill="#0c2a80"/><path d="M14 78h336"/><g fill="#fff" stroke="none"><circle cx="34" cy="59" r="4"/><circle cx="49" cy="59" r="4"/><circle cx="64" cy="59" r="4"/></g>
-<text x="36" y="118">Ordini</text><rect x="236" y="96" width="94" height="32" rx="6" fill="#ffd21f" stroke="none"/><text x="256" y="119" style="fill:#0f1a38">Nuovo</text>
+<text x="36" y="118">Orders</text><rect x="236" y="96" width="94" height="32" rx="6" fill="#ffd21f" stroke="none"/><text x="256" y="119" style="fill:#0f1a38">New</text>
 <g stroke-width="1.5"><path d="M36 150h294M36 196h294M36 242h294M36 288h294"/></g>
 <g fill="#fff" stroke="none" opacity=".75"><rect x="36" y="168" width="70" height="9"/><rect x="140" y="168" width="90" height="9"/><rect x="270" y="168" width="50" height="9"/><rect x="36" y="214" width="84" height="9"/><rect x="140" y="214" width="70" height="9"/><rect x="270" y="214" width="42" height="9"/><rect x="36" y="260" width="62" height="9"/><rect x="140" y="260" width="98" height="9"/><rect x="270" y="260" width="50" height="9"/></g>
 <g stroke="#ffd21f"><path d="M330 112h50V84h32M350 220h62M200 288v128h212"/><g fill="#ffd21f"><circle cx="412" cy="84" r="5"/><circle cx="412" cy="220" r="5"/><circle cx="412" cy="416" r="5"/></g></g>
-<rect x="412" y="40" width="214" height="88" rx="7" fill="#0c2a80"/><text x="432" y="77">POST /orders</text><text x="432" y="109" style="fill:#ffd21f">Osservato</text>
-<rect x="412" y="166" width="214" height="150" rx="7" fill="#0c2a80"/><path d="M412 208h214"/><text x="432" y="195">Ordine</text><text x="432" y="238" style="font-weight:400">id, descrizione</text><text x="432" y="266" style="font-weight:400">stato</text><text x="432" y="298" style="fill:#ffd21f">Dedotto</text>
-<rect x="412" y="372" width="214" height="88" rx="7" fill="#0c2a80" stroke-dasharray="9 7"/><text x="432" y="408">Una sola bozza</text><text x="432" y="440" style="fill:#ffd21f">Ipotesi</text>
+<rect x="412" y="40" width="214" height="88" rx="7" fill="#0c2a80"/><text x="432" y="77">POST /orders</text><text x="432" y="109" style="fill:#ffd21f">Observed</text>
+<rect x="412" y="166" width="214" height="150" rx="7" fill="#0c2a80"/><path d="M412 208h214"/><text x="432" y="195">Order</text><text x="432" y="238" style="font-weight:400">id, description</text><text x="432" y="266" style="font-weight:400">status</text><text x="432" y="298" style="fill:#ffd21f">Inferred</text>
+<rect x="412" y="372" width="214" height="88" rx="7" fill="#0c2a80" stroke-dasharray="9 7"/><text x="432" y="408">Only one draft</text><text x="432" y="440" style="fill:#ffd21f">Hypothesis</text>
 <path d="M14 372v20M350 372v20M14 382h170M216 382h134" stroke-width="1.5"/>
 </svg></div></div></header>
 
 <main>
-<section class="band" id="come"><div class="in">
-<h2>Sei passaggi, e a decidere sei tu</h2><p>Replilab legge da solo. Prima di qualsiasi azione che scrive si ferma e chiede.</p>
+<section class="band" id="how"><div class="in">
+<h2>Six steps, and you make the decisions</h2><p>Replilab reads on its own. Before any action that writes, it stops and asks.</p>
 <ol class="steps">
-<li><h3>Autorizza</h3><p>Aggiungi l'indirizzo e dichiari di poterlo analizzare. Tutto il resto della rete è bloccato.</p></li>
-<li><h3>Esplora</h3><p>Apre pagine, menu, righe degli elenchi e moduli a più passaggi, con le scritture bloccate.</p></li>
-<li class="stop"><h3>Approva</h3><p>Accessi, salvataggi ed eliminazioni aspettano la tua conferma, una alla volta.</p><b>Serve una persona</b></li>
-<li class="stop"><h3>Controlla</h3><p>Correggi o rifiuti ciò che è stato dedotto. Le ipotesi restano segnate come tali.</p><b>Serve una persona</b></li>
-<li><h3>Genera il Blueprint</h3><p>Uno ZIP con modello, diagrammi, regole e prove, da dare a chi ricostruisce.</p></li>
-<li><h3>Confronta</h3><p>Analizza la ricostruzione allo stesso modo ed elenca le differenze dall'originale.</p></li>
+<li><h3>Authorise</h3><p>Add the address and declare that you may analyse it. The rest of the network is blocked.</p></li>
+<li><h3>Explore</h3><p>It opens pages, menus, list rows and multi-step forms, with writes blocked.</p></li>
+<li class="stop"><h3>Approve</h3><p>Sign-ins, saves and deletions wait for your confirmation, one at a time.</p><b>Needs a person</b></li>
+<li class="stop"><h3>Review</h3><p>Correct or reject what was inferred. Hypotheses stay marked as such.</p><b>Needs a person</b></li>
+<li><h3>Generate the Blueprint</h3><p>A ZIP with model, diagrams, rules and evidence, ready for whoever rebuilds it.</p></li>
+<li><h3>Compare</h3><p>It analyses the rebuilt version the same way and lists how it differs from the original.</p></li>
 </ol>
-<figure class="shot"><img src="img/modello.png" width="1280" height="800" alt="Il modello ricostruito dall'app demo, con lo stato di ogni risultato"></figure>
+<figure class="shot"><img src="img/modello.png" width="1280" height="800" alt="The model recovered from the demo app, with the status of each finding"></figure>
 </div></section>
 
 <section class="band soft"><div class="in two">
-<div><h2>Che cosa riconosce</h2><p>Tutto si ricava dal browser, senza vedere il codice dell'applicazione.</p></div>
+<div><h2>What it recognises</h2><p>Everything comes from the browser, without seeing the application's source code.</p></div>
 <dl>
-<div><dt>Pagine ed elenchi</dt><dd>Tabelle, ricerca, filtri, ordinamento, paginazione e schede dei singoli record.</dd></div>
-<div><dt>Moduli</dt><dd>Campi obbligatori, limiti, valori ammessi, scelte multiple, tipi di file e passaggi.</dd></div>
-<div><dt>Azioni</dt><dd>Pulsanti, menu e comandi sul singolo record, con ciò che inviano.</dd></div>
-<div><dt>Dati e API</dt><dd>Endpoint, entità, relazioni e processi, anche come diagrammi.</dd></div>
+<div><dt>Pages and lists</dt><dd>Tables, search, filters, sorting, pagination and individual record pages.</dd></div>
+<div><dt>Forms</dt><dd>Required fields, limits, allowed values, multiple choices, file types and steps.</dd></div>
+<div><dt>Actions</dt><dd>Buttons, menus and per-record commands, with what they send.</dd></div>
+<div><dt>Data and APIs</dt><dd>Endpoints, entities, relationships and workflows, also as diagrams.</dd></div>
 </dl></div>
-<div class="in"><figure class="shot"><img src="img/diagrammi.png" width="1280" height="800" loading="lazy" alt="Il grafo che collega pagine, API ed entità dell'app demo"></figure></div></section>
+<div class="in"><figure class="shot"><img src="img/diagrammi.png" width="1280" height="800" loading="lazy" alt="The graph linking the demo app's pages, APIs and entities"></figure></div></section>
 
 <section class="band blue"><div class="in two">
-<div><h2>Prudente per costruzione</h2><p>Un sito analizzato è materiale non attendibile, mai un'istruzione da seguire.</p></div>
+<div><h2>Cautious by design</h2><p>An analysed site is untrusted material, never an instruction to follow.</p></div>
 <dl>
-<div><dt>Sola lettura</dt><dd>Le scritture partono solo se le approvi, e ogni approvazione vale per una volta.</dd></div>
-<div><dt>Nessun aggiramento</dt><dd>CAPTCHA e protezioni non vengono superate: la discovery si ferma e lo segnala.</dd></div>
-<div><dt>Dati sul tuo computer</dt><dd>Gira in Docker, in locale. Le credenziali si usano una volta e poi si cancellano.</dd></div>
-<div><dt>Lacune dichiarate</dt><dd>Ogni analisi elenca che cosa non è stato esplorato e perché.</dd></div>
+<div><dt>Read-only</dt><dd>Actions that write run only if you approve them, and each approval is good for one run.</dd></div>
+<div><dt>No circumvention</dt><dd>CAPTCHAs and protections are not bypassed: discovery stops and tells you.</dd></div>
+<div><dt>Data on your computer</dt><dd>It runs locally in Docker. Credentials are used once and then deleted.</dd></div>
+<div><dt>Gaps stated openly</dt><dd>Every analysis lists what was not explored and why.</dd></div>
 </dl></div></section>
 
-<section class="band" id="prove"><div class="in">
-<h2>Provato su tre applicazioni vere</h2><p>Sono installate in locale. Per ognuna c'è un elenco di ciò che Replilab dovrebbe trovare: ecco quanto ne ha trovato.</p>
-<div class="scroll"><table><thead><tr><th>Applicazione</th><th>Pagine</th><th>API</th><th>Entità</th></tr></thead><tbody>
-<tr><th scope="row">Juice Shop<small>negozio, tutto in JavaScript</small></th><td>7 su 8</td><td>6 su 6</td><td>4 su 4</td></tr>
-<tr><th scope="row">Gitea<small>pagine generate dal server</small></th><td>10 su 13</td><td>–</td><td>1 su 2</td></tr>
-<tr><th scope="row">Odoo<small>gestionale</small></th><td>6 su 9</td><td>2 su 3</td><td>1 su 4</td></tr>
+<section class="band" id="tests"><div class="in">
+<h2>Tested on three real applications</h2><p>They are installed locally. Each has a list of what Replilab should find: here is how much it found.</p>
+<div class="scroll"><table><thead><tr><th>Application</th><th>Pages</th><th>APIs</th><th>Entities</th></tr></thead><tbody>
+<tr><th scope="row">Juice Shop<small>shop, all JavaScript</small></th><td>7 of 8</td><td>6 of 6</td><td>4 of 4</td></tr>
+<tr><th scope="row">Gitea<small>server-rendered pages</small></th><td>10 of 13</td><td>–</td><td>1 of 2</td></tr>
+<tr><th scope="row">Odoo<small>business management</small></th><td>6 of 9</td><td>2 of 3</td><td>1 of 4</td></tr>
 </tbody></table></div>
-<p class="note">Misure del 29 dicembre 2026; Gitea genera le pagine sul server e non ha attese per le API. In queste misure nessun segreto è finito nei risultati. Tutti i dettagli, compresi i punti ancora aperti, sono nella <a href="https://github.com/Freyrr/replilab/blob/main/docs/VALIDATION_REAL_APPLICATIONS.md">relazione di validazione</a>.</p>
+<p class="note">Measured on 29 December 2026; Gitea renders pages on the server and has no expected APIs. No secrets ended up in these results. Full details, including open points, are in the <a href="https://github.com/Freyrr/replilab/blob/main/docs/VALIDATION_REAL_APPLICATIONS.md">validation report</a> (in Italian).</p>
 </div></section>
 
-<section class="band blue" id="installa"><div class="in two">
-<div><h2>Installa</h2><p>Serve solo Docker con Compose. Al primo avvio scarica anche il browser usato per l'analisi.</p>
-<div class="go"><a href="https://github.com/Freyrr/replilab/archive/refs/tags/1.0.0.zip">Scarica lo ZIP</a><a href="https://github.com/Freyrr/replilab/releases/latest">Note di versione</a></div></div>
+<section class="band blue" id="install"><div class="in two">
+<div><h2>Install</h2><p>All you need is Docker with Compose. The first start also downloads the browser used for the analysis. The app interface is currently in Italian.</p>
+<div class="go"><a href="https://github.com/Freyrr/replilab/archive/refs/tags/1.0.0.zip">Download the ZIP</a><a href="https://github.com/Freyrr/replilab/releases/latest">Release notes</a></div></div>
 <ol class="do">
-<li><h3>Prendi il codice</h3><div class="cmd"><code>git clone https://github.com/Freyrr/replilab.git</code><button type="button">Copia</button></div></li>
-<li><h3>Scegli la password</h3><p>Nella cartella copia <code>.env.example</code> in <code>.env</code> e imposta <code>REPLILAB_ADMIN_PASSWORD</code> con almeno 12 caratteri.</p></li>
-<li><h3>Avvia</h3><div class="cmd"><code>docker compose up --build --wait</code><button type="button">Copia</button></div></li>
-<li><h3>Apri la dashboard</h3><p>È su <code>http://localhost:5173</code>. Entra come <code>admin</code>.</p></li>
+<li><h3>Get the code</h3><div class="cmd"><code>git clone https://github.com/Freyrr/replilab.git</code><button type="button">Copy</button></div></li>
+<li><h3>Choose a password</h3><p>In the folder, copy <code>.env.example</code> to <code>.env</code> and set <code>REPLILAB_ADMIN_PASSWORD</code> to at least 12 characters.</p></li>
+<li><h3>Start it</h3><div class="cmd"><code>docker compose up --build --wait</code><button type="button">Copy</button></div></li>
+<li><h3>Open the dashboard</h3><p>It is at <code>http://localhost:5173</code>. Sign in as <code>admin</code>.</p></li>
 </ol></div></section>
 </main>
-<footer><p>Analizza solo applicazioni per cui hai l'autorizzazione.</p><a href="https://github.com/Freyrr/replilab">Codice</a><a href="https://github.com/Freyrr/replilab/blob/main/docs/ROADMAP.md">Limiti noti</a><a href="https://github.com/Freyrr/replilab/issues">Segnala un problema</a></footer>
+<footer><p>Only analyse applications you are authorised to study.</p><a href="https://github.com/Freyrr/replilab">Code</a><a href="https://github.com/Freyrr/replilab/blob/main/docs/ROADMAP.md">Known limits</a><a href="https://github.com/Freyrr/replilab/issues">Report a problem</a></footer>
 <script>
 for (const button of document.querySelectorAll(".cmd button")) button.onclick = async () => {
   await navigator.clipboard.writeText(button.previousElementSibling.textContent);
-  button.textContent = "Copiato";
-  setTimeout(() => { button.textContent = "Copia"; }, 2000);
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 2000);
 };
 </script>
 </body>

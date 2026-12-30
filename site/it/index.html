@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replilab</title>
+<meta name="description" content="Replilab analizza applicazioni web autorizzate e ne ricava un progetto verificabile da cui ricostruirle.">
+<meta property="og:title" content="Replilab">
+<meta property="og:description" content="Da un'applicazione web autorizzata a un progetto verificabile da cui ricostruirla.">
+<link rel="alternate" hreflang="en" href="https://freyrr.github.io/replilab/">
+<link rel="alternate" hreflang="it" href="https://freyrr.github.io/replilab/it/">
+<link rel="alternate" hreflang="x-default" href="https://freyrr.github.io/replilab/">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<style>
+:root{color-scheme:light;--blue:#1440b8;--deep:#0c2a80;--mark:#ffd21f;--ink:#0f1a38;--soft:#e6ecfd;--mut:#515d7c;--line:#cbd5ee}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,6vw,88px) max(5vw,20px)}.in{max-width:1180px;margin:auto}
+.blue{color:#fff;background:linear-gradient(#ffffff12 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/28px 28px,var(--blue)}
+.soft{background:var(--soft)}
+h1,h2{line-height:1.08;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,60px);font-weight:700}h2{font-size:clamp(29px,3.4vw,42px);max-width:20em}
+h3{font-size:20px;line-height:1.3;margin:0 0 6px}p{margin:0;max-width:64ch}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5;margin-top:20px}
+h2+p{margin-top:14px;font-size:18px;color:var(--mut)}.blue h2+p{color:#dbe5ff}
+a{color:var(--blue);text-underline-offset:.2em}.blue a{color:#fff}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding-bottom:clamp(36px,5vw,64px)}
+nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
+nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:21px;font-weight:700}.logo img{width:36px;border:1px solid #fff8;border-radius:9px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,72px);align-items:center}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.go a{padding:13px 22px;font-weight:650;text-decoration:none;border:2px solid #fff;border-radius:9px}.go a:first-child{color:var(--ink);background:var(--mark);border-color:var(--mark)}
+.go a:hover{background:#fff;color:var(--ink);border-color:#fff}
+svg{display:block;width:100%;height:auto}svg text{font:600 21px "Segoe UI",system-ui,sans-serif;fill:#fff;stroke:none}
+.shot{margin:44px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #0c2a8026}.shot img{display:block;width:100%;height:auto}
+.steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px}
+.steps li{padding-top:16px;border-top:3px solid var(--blue)}.steps li.stop{border-color:var(--mark)}
+.steps b{display:inline-block;margin-top:8px;padding:2px 10px;font-size:14px;background:var(--mark);border-radius:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:start}
+dl{margin:0}dl>div{padding:18px 0;border-top:1px solid var(--line)}.blue dl>div{border-color:#ffffff4d}dt{font-weight:700;font-size:19px}dd{margin:2px 0 0}
+.scroll{overflow-x:auto;margin-top:32px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:14px 14px 14px 0;text-align:left;border-bottom:1px solid var(--line)}thead th{font-size:15px;color:var(--mut)}td{font-size:21px;font-weight:650}tbody th small{display:block;font-weight:400;color:var(--mut)}
+.note{margin-top:18px;font-size:15px;color:var(--mut)}
+ol.do{margin:36px 0 0;padding:0;list-style:none;display:grid;gap:22px}
+.cmd{display:flex;align-items:center;gap:12px;margin-top:8px;padding:6px 6px 6px 16px;background:var(--deep);border-radius:9px}
+.cmd code{flex:1;overflow-x:auto;white-space:pre;padding:9px 0;font:15px/1.4 ui-monospace,Consolas,monospace}
+.cmd button{min-height:44px;padding:0 16px;font:600 15px inherit;font-family:inherit;color:#fff;background:#ffffff24;border:0;border-radius:7px;cursor:pointer}.cmd button:hover{background:#ffffff42}
+footer{display:flex;flex-wrap:wrap;gap:12px 28px;padding:30px max(5vw,20px);color:#dbe5ff;background:var(--deep)}footer p{margin-right:auto}footer a{color:#fff}
+@media(max-width:860px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}nav .logo{flex-basis:100%}}
+@media(max-width:560px){nav{column-gap:16px;font-size:16px}.steps{grid-template-columns:1fr}td{font-size:16px;white-space:nowrap}th,td{padding-right:8px}thead th{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band blue" style="padding-top:18px"><div class="in">
+<nav aria-label="Principale"><a class="logo" href="#"><img src="../icon.svg" alt="" width="36" height="36">Replilab</a><a href="#come">Come funziona</a><a href="#prove">Prove reali</a><a href="#installa">Installa</a><a href="https://github.com/Freyrr/replilab">GitHub</a><a href="../" hreflang="en" lang="en">English</a></nav>
+<div class="hero"><div>
+<h1>Il progetto di un'applicazione web, ricavato usandola</h1>
+<p class="lead">Replilab esplora un'applicazione che sei autorizzato ad analizzare e ne ricava pagine, regole, dati e API. Ogni risultato rimanda alla prova da cui nasce.</p>
+<div class="go"><a href="https://github.com/Freyrr/replilab/archive/refs/tags/1.0.0.zip">Scarica la 1.0.0</a><a href="https://github.com/Freyrr/replilab">Vedi il codice</a></div>
+</div>
+<svg viewBox="0 0 640 470" fill="none" stroke="#fff" stroke-width="2.5" role="img" aria-label="Disegno tecnico: da una pagina con un elenco di ordini si ricavano l'entità Ordine, la sua API e una regola ancora da confermare">
+<rect x="14" y="40" width="336" height="300" rx="9" fill="#0c2a80"/><path d="M14 78h336"/><g fill="#fff" stroke="none"><circle cx="34" cy="59" r="4"/><circle cx="49" cy="59" r="4"/><circle cx="64" cy="59" r="4"/></g>
+<text x="36" y="118">Ordini</text><rect x="236" y="96" width="94" height="32" rx="6" fill="#ffd21f" stroke="none"/><text x="256" y="119" style="fill:#0f1a38">Nuovo</text>
+<g stroke-width="1.5"><path d="M36 150h294M36 196h294M36 242h294M36 288h294"/></g>
+<g fill="#fff" stroke="none" opacity=".75"><rect x="36" y="168" width="70" height="9"/><rect x="140" y="168" width="90" height="9"/><rect x="270" y="168" width="50" height="9"/><rect x="36" y="214" width="84" height="9"/><rect x="140" y="214" width="70" height="9"/><rect x="270" y="214" width="42" height="9"/><rect x="36" y="260" width="62" height="9"/><rect x="140" y="260" width="98" height="9"/><rect x="270" y="260" width="50" height="9"/></g>
+<g stroke="#ffd21f"><path d="M330 112h50V84h32M350 220h62M200 288v128h212"/><g fill="#ffd21f"><circle cx="412" cy="84" r="5"/><circle cx="412" cy="220" r="5"/><circle cx="412" cy="416" r="5"/></g></g>
+<rect x="412" y="40" width="214" height="88" rx="7" fill="#0c2a80"/><text x="432" y="77">POST /orders</text><text x="432" y="109" style="fill:#ffd21f">Osservato</text>
+<rect x="412" y="166" width="214" height="150" rx="7" fill="#0c2a80"/><path d="M412 208h214"/><text x="432" y="195">Ordine</text><text x="432" y="238" style="font-weight:400">id, descrizione</text><text x="432" y="266" style="font-weight:400">stato</text><text x="432" y="298" style="fill:#ffd21f">Dedotto</text>
+<rect x="412" y="372" width="214" height="88" rx="7" fill="#0c2a80" stroke-dasharray="9 7"/><text x="432" y="408">Una sola bozza</text><text x="432" y="440" style="fill:#ffd21f">Ipotesi</text>
+<path d="M14 372v20M350 372v20M14 382h170M216 382h134" stroke-width="1.5"/>
+</svg></div></div></header>
+
+<main>
+<section class="band" id="come"><div class="in">
+<h2>Sei passaggi, e a decidere sei tu</h2><p>Replilab legge da solo. Prima di qualsiasi azione che scrive si ferma e chiede.</p>
+<ol class="steps">
+<li><h3>Autorizza</h3><p>Aggiungi l'indirizzo e dichiari di poterlo analizzare. Tutto il resto della rete è bloccato.</p></li>
+<li><h3>Esplora</h3><p>Apre pagine, menu, righe degli elenchi e moduli a più passaggi, con le scritture bloccate.</p></li>
+<li class="stop"><h3>Approva</h3><p>Accessi, salvataggi ed eliminazioni aspettano la tua conferma, una alla volta.</p><b>Serve una persona</b></li>
+<li class="stop"><h3>Controlla</h3><p>Correggi o rifiuti ciò che è stato dedotto. Le ipotesi restano segnate come tali.</p><b>Serve una persona</b></li>
+<li><h3>Genera il Blueprint</h3><p>Uno ZIP con modello, diagrammi, regole e prove, da dare a chi ricostruisce.</p></li>
+<li><h3>Confronta</h3><p>Analizza la ricostruzione allo stesso modo ed elenca le differenze dall'originale.</p></li>
+</ol>
+<figure class="shot"><img src="../img/modello.png" width="1280" height="800" alt="Il modello ricostruito dall'app demo, con lo stato di ogni risultato"></figure>
+</div></section>
+
+<section class="band soft"><div class="in two">
+<div><h2>Che cosa riconosce</h2><p>Tutto si ricava dal browser, senza vedere il codice dell'applicazione.</p></div>
+<dl>
+<div><dt>Pagine ed elenchi</dt><dd>Tabelle, ricerca, filtri, ordinamento, paginazione e schede dei singoli record.</dd></div>
+<div><dt>Moduli</dt><dd>Campi obbligatori, limiti, valori ammessi, scelte multiple, tipi di file e passaggi.</dd></div>
+<div><dt>Azioni</dt><dd>Pulsanti, menu e comandi sul singolo record, con ciò che inviano.</dd></div>
+<div><dt>Dati e API</dt><dd>Endpoint, entità, relazioni e processi, anche come diagrammi.</dd></div>
+</dl></div>
+<div class="in"><figure class="shot"><img src="../img/diagrammi.png" width="1280" height="800" loading="lazy" alt="Il grafo che collega pagine, API ed entità dell'app demo"></figure></div></section>
+
+<section class="band blue"><div class="in two">
+<div><h2>Prudente per costruzione</h2><p>Un sito analizzato è materiale non attendibile, mai un'istruzione da seguire.</p></div>
+<dl>
+<div><dt>Sola lettura</dt><dd>Le scritture partono solo se le approvi, e ogni approvazione vale per una volta.</dd></div>
+<div><dt>Nessun aggiramento</dt><dd>CAPTCHA e protezioni non vengono superate: la discovery si ferma e lo segnala.</dd></div>
+<div><dt>Dati sul tuo computer</dt><dd>Gira in Docker, in locale. Le credenziali si usano una volta e poi si cancellano.</dd></div>
+<div><dt>Lacune dichiarate</dt><dd>Ogni analisi elenca che cosa non è stato esplorato e perché.</dd></div>
+</dl></div></section>
+
+<section class="band" id="prove"><div class="in">
+<h2>Provato su tre applicazioni vere</h2><p>Sono installate in locale. Per ognuna c'è un elenco di ciò che Replilab dovrebbe trovare: ecco quanto ne ha trovato.</p>
+<div class="scroll"><table><thead><tr><th>Applicazione</th><th>Pagine</th><th>API</th><th>Entità</th></tr></thead><tbody>
+<tr><th scope="row">Juice Shop<small>negozio, tutto in JavaScript</small></th><td>7 su 8</td><td>6 su 6</td><td>4 su 4</td></tr>
+<tr><th scope="row">Gitea<small>pagine generate dal server</small></th><td>10 su 13</td><td>–</td><td>1 su 2</td></tr>
+<tr><th scope="row">Odoo<small>gestionale</small></th><td>6 su 9</td><td>2 su 3</td><td>1 su 4</td></tr>
+</tbody></table></div>
+<p class="note">Misure del 29 dicembre 2026; Gitea genera le pagine sul server e non ha attese per le API. In queste misure nessun segreto è finito nei risultati. Tutti i dettagli, compresi i punti ancora aperti, sono nella <a href="https://github.com/Freyrr/replilab/blob/main/docs/VALIDATION_REAL_APPLICATIONS.md">relazione di validazione</a>.</p>
+</div></section>
+
+<section class="band blue" id="installa"><div class="in two">
+<div><h2>Installa</h2><p>Serve solo Docker con Compose. Al primo avvio scarica anche il browser usato per l'analisi.</p>
+<div class="go"><a href="https://github.com/Freyrr/replilab/archive/refs/tags/1.0.0.zip">Scarica lo ZIP</a><a href="https://github.com/Freyrr/replilab/releases/latest">Note di versione</a></div></div>
+<ol class="do">
+<li><h3>Prendi il codice</h3><div class="cmd"><code>git clone https://github.com/Freyrr/replilab.git</code><button type="button">Copia</button></div></li>
+<li><h3>Scegli la password</h3><p>Nella cartella copia <code>.env.example</code> in <code>.env</code> e imposta <code>REPLILAB_ADMIN_PASSWORD</code> con almeno 12 caratteri.</p></li>
+<li><h3>Avvia</h3><div class="cmd"><code>docker compose up --build --wait</code><button type="button">Copia</button></div></li>
+<li><h3>Apri la dashboard</h3><p>È su <code>http://localhost:5173</code>. Entra come <code>admin</code>.</p></li>
+</ol></div></section>
+</main>
+<footer><p>Analizza solo applicazioni per cui hai l'autorizzazione.</p><a href="https://github.com/Freyrr/replilab">Codice</a><a href="https://github.com/Freyrr/replilab/blob/main/docs/ROADMAP.md">Limiti noti</a><a href="https://github.com/Freyrr/replilab/issues">Segnala un problema</a></footer>
+<script>
+for (const button of document.querySelectorAll(".cmd button")) button.onclick = async () => {
+  await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+  button.textContent = "Copiato";
+  setTimeout(() => { button.textContent = "Copia"; }, 2000);
+};
+</script>
+</body>
+</html>
