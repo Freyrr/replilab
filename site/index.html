@@ -108,13 +108,15 @@ footer{display:flex;flex-wrap:wrap;gap:12px 28px;padding:30px max(5vw,20px);colo
 </dl></div></section>
 
 <section class="band" id="tests"><div class="in">
-<h2>Tested on three real applications</h2><p>They are installed locally. Each has a list of what Replilab should find: here is how much it found.</p>
+<h2>Tested on five real applications</h2><p>They are installed locally. Each has a list of what Replilab should find: here is how much it found.</p>
 <div class="scroll"><table><thead><tr><th>Application</th><th>Pages</th><th>APIs</th><th>Entities</th></tr></thead><tbody>
 <tr><th scope="row">Juice Shop<small>shop, all JavaScript</small></th><td>7 of 8</td><td>6 of 6</td><td>4 of 4</td></tr>
 <tr><th scope="row">Gitea<small>server-rendered pages</small></th><td>10 of 13</td><td>–</td><td>1 of 2</td></tr>
-<tr><th scope="row">Odoo<small>business management</small></th><td>6 of 9</td><td>2 of 3</td><td>1 of 4</td></tr>
+<tr><th scope="row">Odoo<small>business management</small></th><td>7 of 9</td><td>2 of 3</td><td>3 of 4</td></tr>
+<tr><th scope="row">Dolibarr<small>business management, server-rendered pages</small></th><td>11 of 11</td><td>–</td><td>5 of 5</td></tr>
+<tr><th scope="row">ERPNext<small>business management, all JavaScript</small></th><td>6 of 7</td><td>1 of 1</td><td>4 of 5</td></tr>
 </tbody></table></div>
-<p class="note">Measured on 29 December 2026; Gitea renders pages on the server and has no expected APIs. No secrets ended up in these results. Full details, including open points, are in the <a href="https://github.com/Freyrr/replilab/blob/main/docs/VALIDATION_REAL_APPLICATIONS.md">validation report</a> (in Italian).</p>
+<p class="note">Measured on 31 December 2026; Gitea and Dolibarr render pages on the server and have no expected APIs. The list for ERPNext was revised after its first run. No secrets ended up in these results. Full details, including open points, are in the <a href="https://github.com/Freyrr/replilab/blob/main/docs/VALIDATION_REAL_APPLICATIONS.md">validation report</a> (in Italian).</p>
 </div></section>
 
 <section class="band blue" id="install"><div class="in two">
