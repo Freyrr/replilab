@@ -14,7 +14,8 @@ from app.core.redaction import redact_text
 _KINDS = {
     "string": "char text string varchar html date datetime time timestamp uuid email url phone"
     " binary file image attach attachimage smalltext longtext texteditor markdowneditor htmleditor"
-    " code data readonly password color barcode signature geolocation icon autocomplete",
+    " code data readonly password color barcode signature geolocation icon autocomplete"
+    " dynamiclink",
     "integer": "int integer bigint long many2onereference",
     "number": "float decimal number monetary currency percent double numeric duration rating",
     "boolean": "bool boolean check checkbox",
@@ -107,13 +108,16 @@ def _fields(raw: Any) -> list[DeclaredField]:
         pairs = [(item.get("fieldname", item.get("name")), item) for item in raw]
     else:
         return []
-    if len(pairs) < _MIN_FIELDS:
+    # `fieldtype` è un nome che si usa solo per descrivere campi: ne basta uno.
+    explicit = bool(pairs) and all(isinstance(i, dict) and "fieldtype" in i for _, i in pairs)
+    least = 1 if explicit else _MIN_FIELDS
+    if len(pairs) < least:
         return []
     parsed = [_field(name, item) for name, item in pairs[:_MAX_FIELDS]]
     if sum(item is not None for item in parsed) < 0.8 * len(parsed):
         return []
     found = [item for item in parsed if isinstance(item, DeclaredField)]
-    return found if len(found) >= _MIN_FIELDS else []
+    return found if len(found) >= least else []
 
 
 def declared_models(body: Any) -> list[DeclaredModel]:

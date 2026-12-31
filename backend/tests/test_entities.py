@@ -48,7 +48,7 @@ MAP: dict[str, Any] = {
     },
 }
 # La stessa cosa come elenco, con le voci di impaginazione.
-LIST = {
+LIST: dict[str, Any] = {
     "docs": [
         {
             "doctype": "DocType",
@@ -106,6 +106,8 @@ def test_fields_are_read_from_a_map_or_a_list() -> None:
     assert [f.name for f in document.fields] == ["customer", "status", "items", "total"]
     assert document.fields[0].target == "Customer"
     assert document.fields[1].values == ["Draft", "Closed"]
+    alone = {"name": "Portal User", "fields": [LIST["docs"][0]["fields"][0]]}
+    assert [m.name for m in declared_models({"docs": [alone]})] == ["Portal User"]
     # Senza un contenitore il nome lo dice il percorso della chiamata.
     (unnamed,) = declared_models(rpc(MAP["sale.order"]["fields"]))
     assert unnamed.name == ""
@@ -285,6 +287,85 @@ def test_a_card_loaded_by_the_api_is_not_a_second_entity() -> None:
     # Un altro record non dice di che cosa parla la pagina.
     records[0]["id"] = 8
     assert names(analyze_semantic(world.snapshot())) == {"Order", "Sale"}
+
+
+def test_cards_opened_by_a_parameter() -> None:
+    world = World()
+    columns = [
+        {"label": "Rif.", "link": "/orders/card.php?id={id}"},
+        {"label": "Cliente", "link": "/company/card.php?socid={id}"},
+    ]
+    world.page("/orders/list.php", "Ordini", components={"tables": [{"columns": columns}]})
+    details = [{"label": "Consegna", "link": ""}]
+    world.page("/orders/card.php?id=3", "Ordine 3", components={"details": details})
+    world.page("/orders/card.php?action=create", "Nuovo ordine")
+    result = analyze_semantic(world.snapshot())
+    assert names(result) == {"Order", "Company"}
+    assert {"rif", "cliente", "consegna"} <= set(attributes(result, "Order"))
+    assert set(links(result)) == {("Order", "cliente")}
+
+
+def test_tabs_and_filters_are_not_the_record() -> None:
+    world = World()
+    world.page("/user/card.php?id=2", "Anna")
+    world.page("/user/agenda.php?id=2", "Impegni di Anna")
+    world.page("/user/note.php?id=2", components={"details": [{"label": "Nota", "link": ""}]})
+    listing = form("/user/list.php", "Cerca", type="text")
+    world.action(world.page("/user/list.php", components={"forms": [listing]}), listing)
+    creation = form("/user/card.php", "Crea", type="text")
+    creation["fields"].append(creation["fields"][0] | {"name": "campo-4"})
+    listing["fields"][0]["name"] = "search_name"
+    world.action(world.page("/user/card.php?action=create"), creation)
+    result = analyze_semantic(world.snapshot())
+    assert names(result) == {"User"}
+    assert set(attributes(result, "User")) == {"id", "nota", "description"}
+
+
+def test_records_that_name_their_own_type() -> None:
+    world = World()
+    described(world, "/api/method/getdoctype", LIST)
+    row = {"doctype": "Sales Order Item", "name": "a1", "item_code": "ASSE", "qty": 2}
+    order = {
+        "doctype": "Sales Order",
+        "name": "SO-0001",
+        "customer": "Azzurra",
+        "status": "Draft",
+        "items": [row, row | {"name": "a2"}],
+    }
+    # Scheda di servizio dello stesso record: i suoi campi non sono dell'ordine.
+    info = {"doctype": "Sales Order", "name": "SO-0001", "versions": []}
+    page = world.page("/app/sales-order/SO-0001", "SO-0001")
+    world.observe(
+        "GET", "/api/method/getdoc", 200, {"docs": [order], "info": info}, page_id=page.id
+    )
+    # Elenco con le colonne separate dai valori: il tipo lo dice la richiesta.
+    table = {"message": {"keys": ["name", "territory"], "values": [["Azzurra", "Italia"]]}}
+    asked = {"doctype": "Customer"}
+    world.observe("POST", "/api/method/get", 200, table, request_sample=asked, declared_read=True)
+    result = analyze_semantic(world.snapshot())
+    assert names(result) == {"SalesOrder", "SalesOrderItem", "Customer"}
+    order_fields = attributes(result, "SalesOrder")
+    assert order_fields["name"].identifier
+    assert "versions" not in order_fields
+    assert (order_fields["customer"].references, order_fields["total"].status) == (
+        "Customer",
+        "inferred",
+    )
+    found = links(result)
+    assert found[("SalesOrder", "items")].attributes["target_cardinality"] == "many"
+    assert found[("SalesOrder", "items")].attributes["target_cardinality_status"] == "observed"
+    assert ("SalesOrder", "customer") in found
+    assert set(attributes(result, "Customer")) == {"name", "territory"}
+    (workflow,) = analyze_workflows(world.snapshot()).findings
+    assert len(workflow.attributes.model_dump()["states"]) == 2
+
+
+def test_a_name_alone_does_not_identify_a_record() -> None:
+    world = World()
+    world.observe("GET", "/api/themes", 200, [{"name": "scuro"}, {"name": "chiaro"}])
+    table = {"keys": ["total"], "values": [[3]]}
+    world.observe("GET", "/api/report", 200, table, query={"model": "vendite"})
+    assert names(analyze_semantic(world.snapshot())) == set()
 
 
 def test_a_form_field_can_be_a_reference() -> None:

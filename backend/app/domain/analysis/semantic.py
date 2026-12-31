@@ -4,13 +4,28 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import unquote
 from uuid import UUID
 
 from app.core.declared_models import DeclaredField, DeclaredModel
-from app.core.json_schema import Schema, merge_schemas
+from app.core.json_schema import Schema, infer_schema, merge_schemas
 from app.core.logging import REDACTED
 from app.domain.analysis.api import endpoint_key
-from app.domain.analysis.snapshot import Snapshot, entity_name, page_evidence, resource_of
+from app.domain.analysis.records import (
+    asked_type,
+    identifier_of,
+    is_identifier,
+    split_table,
+    typed_records,
+)
+from app.domain.analysis.snapshot import (
+    Snapshot,
+    entity_name,
+    folder_of,
+    generic_script,
+    page_evidence,
+    resource_of,
+)
 from app.persistence.models import ApiObservation, Page
 from app.schemas.findings import (
     AnalysisResult,
@@ -20,10 +35,13 @@ from app.schemas.findings import (
     FindingDraft,
     RelationDraft,
 )
-from app.services.crawler.urls import split_origin
+from app.services.crawler.urls import is_card, is_script, record_id, split_origin
 
 _REFERENCE = re.compile(r"^(.+?)(?:_id|Id|ID|_uuid)$")
 _REFERENCES = re.compile(r"^(.+?)(?:_ids|Ids|IDs|_uuids)$")
+_LISTINGS = {"list", "index", "browse", "search"}
+# Nome dato da Replilab a un campo che non ne ha uno.
+_UNNAMED = re.compile(r"^(campo|elemento)-\d+$")
 # Righe di un ordine con il loro prodotto e la sua categoria: oltre non serve scendere.
 _MAX_NESTING = 4
 # Con meno campi in comune due record diversi si somigliano per caso.
@@ -41,10 +59,6 @@ _DECLARED_TYPES = {
 def _types(schema: Schema) -> list[str]:
     kind = schema.get("type", [])
     return [kind] if isinstance(kind, str) else list(kind)
-
-
-def is_identifier(name: str) -> bool:
-    return name.lower() in ("id", "uuid", "_id")
 
 
 # Involucri che non dicono che cosa contengono: il nome viene dal percorso.
@@ -174,6 +188,7 @@ class EntityEvidence:
         self.page_fields: dict[str, tuple[str, str]] = {}
         # Vero se risponde un indirizzo suo; falso se compare solo dentro altri record.
         self.direct = False
+        self.identifier = ""
 
     def add(self, schema: Schema, samples: list[Any], evidence: UUID, key: str) -> None:
         if self.direct and self.schema:
@@ -184,7 +199,9 @@ class EntityEvidence:
             self.schema = merge_schemas(self.schema, schema)
         self.samples += [row for row in samples if isinstance(row, dict)]
         self.evidence.append(evidence)
-        for name in schema.get("properties", {}):
+        properties = schema.get("properties", {})
+        self.identifier = self.identifier or identifier_of(properties)
+        for name in properties:
             self.sources[name].add(key)
         self.reached(key, False, evidence)
 
@@ -195,7 +212,7 @@ class EntityEvidence:
     @property
     def id_type(self) -> list[str]:
         for name, schema in self.schema.get("properties", {}).items():
-            if is_identifier(name):
+            if name == self.identifier:
                 return [kind for kind in _types(schema) if kind != "null"]
         return self.id_types if self.pages else []
 
@@ -244,6 +261,21 @@ def collect_entities(snapshot: Snapshot) -> dict[str, EntityEvidence]:
             entity.add(schema, rows, evidence, key)
             records.append(_Seen(name, schema, rows, evidence, key))
 
+        # Il record stesso dice di che tipo è.
+        if typed := typed_records(item.response_schema, item.response_sample):
+            for name, schema, rows in typed:
+                seen(entity_name(name), schema, rows)
+                _add_card(snapshot, item, cards, entity_name(name), rows)
+            continue
+        wanted = asked_type(item)
+        if wanted and (rows := split_table(item.response_sample)):
+            if {"name", "id"} & set(rows[0]):
+                entities.setdefault(entity_name(wanted), EntityEvidence()).identifier = (
+                    identifier_of(rows[0]) or "name"
+                )
+                seen(entity_name(wanted), infer_schema(rows)["items"], rows)
+            continue
+        named = named or (wanted if rpc else "")
         if several := _collections(unwrapped, sample):
             for name, schema, rows in several:
                 seen(entity_name(name), schema, rows)
@@ -261,21 +293,24 @@ def collect_entities(snapshot: Snapshot) -> dict[str, EntityEvidence]:
         if not resource:
             continue
         seen(entity_name(resource), schema, samples)
-        page = snapshot.page(item.page_id) if item.page_id else None
-        if page and len(samples) == 1 and _identity(samples[0]) == _last_segment(page):
-            cards[page.id].add(entity_name(resource))
+        _add_card(snapshot, item, cards, entity_name(resource), samples)
     for entity in entities.values():
         entity.direct = bool(entity.schema)
 
     _add_nested(records, entities)
     _add_unseen_declared(entities)
     _add_referenced(snapshot, entities)
-    _add_listed(snapshot, entities, cards)
-    _add_page_structure(snapshot, entities)
+    places = _Cards(snapshot)
+    _add_listed(snapshot, entities, cards, places)
+    _add_page_structure(snapshot, entities, places)
     for action in snapshot.actions:
-        fields = [f for f in action.fields if f["type"] != "hidden"]
+        fields = [
+            f for f in action.fields if f["type"] != "hidden" and not _UNNAMED.match(f["name"])
+        ]
         if action.method != "POST" or not fields or "{id}" in action.endpoint:
             continue
+        if generic_script(action.endpoint) in _LISTINGS:
+            continue  # filtri e colonne di un elenco, non campi del record
         name = entity_name(resource_of(action.endpoint))
         if name not in entities:
             continue
@@ -289,6 +324,18 @@ def collect_entities(snapshot: Snapshot) -> dict[str, EntityEvidence]:
         if page := snapshot.page(action.page_id):
             entities[name].evidence += page_evidence(page)
     return {name: entity for name, entity in entities.items() if entity.evidence}
+
+
+def _add_card(
+    snapshot: Snapshot,
+    item: ApiObservation,
+    cards: dict[UUID, set[str]],
+    name: str,
+    rows: list[Any],
+) -> None:
+    page = snapshot.page(item.page_id) if item.page_id else None
+    if page and len(rows) == 1 and _identity(rows[0]) == unquote(record_id(page.url)):
+        cards[page.id].add(name)
 
 
 def _add_declared(item: ApiObservation, entities: dict[str, EntityEvidence]) -> None:
@@ -322,10 +369,10 @@ def _declared_reference(declared: DeclaredField) -> Reference:
     return Reference(entity_name(declared.target), declared.kind == "many", True, declared.inverse)
 
 
-def _identity(value: Any) -> str | None:
+def _identity(value: Any, key: str = "") -> str | None:
     """Identificativo del record collegato: `7`, `{"id": 7, …}` oppure `[7, "Azzurra"]`."""
     if isinstance(value, dict):
-        value = next((item for name, item in value.items() if is_identifier(name)), None)
+        value = value.get(key or identifier_of(value))
     elif _is_pair(value):
         value = value[0]
     if value is None or isinstance(value, bool | dict | list) or value in ("", REDACTED):
@@ -362,15 +409,17 @@ def _add_nested(records: list[_Seen], entities: dict[str, EntityEvidence]) -> No
         for name, schema in seen.schema.get("properties", {}).items():
             declared = owner.declared[name][0] if name in owner.declared else None
             values = [
-                (_identity(row), row.get(name)) for row in seen.samples if isinstance(row, dict)
+                (_identity(row, owner.identifier), row.get(name))
+                for row in seen.samples
+                if isinstance(row, dict)
             ]
             filled = [(row, value) for row, value in values if value not in (None, False, "", [])]
             single = schema.get("properties", {})
             items = schema.get("items", {})
             nested: Schema | None = None
-            if any(map(is_identifier, single)):
+            if identifier_of(single):
                 many, nested, id_types = False, schema, _id_types(single)
-            elif any(map(is_identifier, items.get("properties", {}))):
+            elif identifier_of(items.get("properties", {})):
                 many, nested, id_types = True, items, _id_types(items["properties"])
             elif (
                 filled
@@ -422,8 +471,7 @@ def _add_nested(records: list[_Seen], entities: dict[str, EntityEvidence]) -> No
 
 
 def _id_types(properties: dict[str, Schema]) -> list[str]:
-    found = next(schema for name, schema in properties.items() if is_identifier(name))
-    return [kind for kind in _types(found) if kind != "null"]
+    return [kind for kind in _types(properties[identifier_of(properties)]) if kind != "null"]
 
 
 def _same_shape(nested: Schema, direct: dict[str, set[str]]) -> str:
@@ -445,7 +493,7 @@ def _add_referenced(snapshot: Snapshot, entities: dict[str, EntityEvidence]) -> 
             pages = [
                 page
                 for page in snapshot.usable_pages
-                if "{id}" in page.template and entity_name(resource_of(page.template)) == target
+                if is_card(page.template) and entity_name(resource_of(page.template)) == target
             ]
             if pages:
                 entities[target] = found = EntityEvidence()
@@ -455,31 +503,60 @@ def _add_referenced(snapshot: Snapshot, entities: dict[str, EntityEvidence]) -> 
                 found.pages = sorted({page.template for page in pages})
 
 
-def _last_segment(page: Page) -> str:
-    return page.url.partition("?")[0].rpartition("/")[2]
+class _Cards:
+    """Entità delle schede, comprese quelle divise in linguette."""
+
+    def __init__(self, snapshot: Snapshot) -> None:
+        links = {page.template for page in snapshot.usable_pages}
+        for page in snapshot.usable_pages:
+            tables = page.components.get("tables", [])
+            places = [column for table in tables for column in table["columns"]]
+            links |= {p.get("link", "") for p in [*places, *page.components.get("details", [])]}
+        cards = {link for link in links if is_card(link)}
+        self._folders = {folder_of(link) for link in cards if generic_script(link)}
+
+    def entity(self, link: str) -> str:
+        """Vuoto se non è una scheda."""
+        if not is_card(link):
+            return ""
+        folder = folder_of(link)
+        if is_script(link) and folder in self._folders:
+            # `/orders/notes.php?id=3` è una linguetta di `/orders/card.php?id=3`.
+            return entity_name(folder.rpartition("/")[2])
+        return entity_name(resource_of(link))
 
 
 def _add_listed(
-    snapshot: Snapshot, entities: dict[str, EntityEvidence], cards: dict[UUID, set[str]]
+    snapshot: Snapshot,
+    entities: dict[str, EntityEvidence],
+    cards: dict[UUID, set[str]],
+    places: _Cards,
 ) -> None:
     """Pagine generate dal server: si deduce un'entità dall'elenco con un dettaglio, o da due
     dettagli diversi dello stesso tipo."""
     lists = {page.template for page in snapshot.usable_pages}
+    # `/orders/list.php` elenca ciò che `/orders/card.php?id=3` mostra.
+    named = {
+        resource_of(template) for template in lists if is_script(template) and "?" not in template
+    }
     details: dict[str, list[Page]] = defaultdict(list)
     for page in snapshot.usable_pages:
-        last = page.template.rpartition("/")[2]
-        if last == "{id}":
+        if is_card(page.template):
             details[page.template].append(page)
     for template, pages in details.items():
         if any(len(cards.get(page.id, ())) == 1 for page in pages):
             continue  # l'API dice già che cos'è: il percorso le darebbe un secondo nome
-        name = entity_name(resource_of(template))
-        known = template.rpartition("/")[0] in lists or len({page.url for page in pages}) > 1
+        name = places.entity(template)
+        known = (
+            template.rpartition("/")[0] in lists
+            or resource_of(template) in named
+            or len({record_id(page.url) for page in pages}) > 1
+        )
         if name and known and name not in entities:
             entities[name] = found = EntityEvidence()
             found.evidence = [item for page in pages[:5] for item in page_evidence(page)]
             found.pages = sorted({page.template for page in pages})
-            numeric = all(_last_segment(page).isdigit() for page in pages)
+            numeric = all(record_id(page.url).isdigit() for page in pages)
             found.id_types = ["integer" if numeric else "string"]
 
 
@@ -487,36 +564,34 @@ def _field_name(label: str) -> str:
     return re.sub(r"\W+", "_", label).strip("_").lower()
 
 
-def _card_of(link: str) -> str:
-    """Entità della scheda a cui porta un collegamento; vuoto se non è una scheda."""
-    return entity_name(resource_of(link)) if link.endswith("/{id}") else ""
-
-
-def _add_page_structure(snapshot: Snapshot, entities: dict[str, EntityEvidence]) -> None:
+def _add_page_structure(
+    snapshot: Snapshot, entities: dict[str, EntityEvidence], cards: _Cards
+) -> None:
     """Pagine generate dal server: colonne ed etichette sono campi, i link sono riferimenti."""
     for page in snapshot.usable_pages:
-        own = entity_name(resource_of(page.template))
-        detail = page.template.endswith("/{id}")
+        own = cards.entity(page.template) or entity_name(resource_of(page.template))
+        detail = is_card(page.template)
         for table in page.components.get("tables", []):
             columns = table["columns"]
-            targets = [_card_of(column.get("link", "")) for column in columns]
+            targets = [cards.entity(column.get("link", "")) for column in columns]
             linked = [target for target in targets if target]
             if not linked:
                 continue
             # Il primo link di una riga apre la riga stessa, salvo che la pagina dica altro.
             name = own if own in linked and not detail else linked[0]
-            _add_fields(entities, page, name, columns)
+            _add_fields(entities, cards, page, name, columns)
             if detail and own in entities and name != own:
                 label = table.get("caption") or name
                 entities[own].references.setdefault(
                     _field_name(label), Reference(name, True, evidence=page_evidence(page))
                 )
         if detail and own in entities:
-            _add_fields(entities, page, own, page.components.get("details", []))
+            _add_fields(entities, cards, page, own, page.components.get("details", []))
 
 
 def _add_fields(
     entities: dict[str, EntityEvidence],
+    cards: _Cards,
     page: Page,
     name: str,
     places: list[dict[str, Any]],
@@ -531,7 +606,7 @@ def _add_fields(
 
     for place in places:
         link = place.get("link", "")
-        target = _card_of(link)
+        target = cards.entity(link)
         entity = known(name, link if target == name else page.template)
         field_name = _field_name(place["label"])
         if not field_name or is_identifier(field_name):
@@ -556,7 +631,7 @@ def _attributes(entity: EntityEvidence) -> list[EntityAttribute]:
             name=name,
             types=types,
             required=needed,
-            identifier=is_identifier(name),
+            identifier=name == (entity.identifier or "id") or is_identifier(name),
             status=status,
             sources=[source] if source else sorted(entity.sources[name]),
             references=reference.target if reference else "",
@@ -564,13 +639,15 @@ def _attributes(entity: EntityEvidence) -> list[EntityAttribute]:
         )
 
     for name, schema in entity.schema.get("properties", {}).items():
+        if name == REDACTED:
+            continue  # il nome era un dato personale, non un campo
         add(name, _types(schema), name in required, "observed", "")
     if entity.pages:
         for template in entity.pages[:1]:
             add("id", entity.id_types, True, "inferred", template)
         found["id"].sources = entity.pages
     for name, (declared, endpoint) in entity.declared.items():
-        needed = declared.required or is_identifier(name)
+        needed = declared.required or name == entity.identifier or is_identifier(name)
         add(name, [], needed, "inferred", f"model {endpoint}")
         attribute = found[name]
         # Negli esempi un campo vuoto può valere `false`, e ogni campo sembra obbligatorio.

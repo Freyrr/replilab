@@ -32,7 +32,8 @@ from app.services.crawler.resolver import OriginResolver, ResolvedOrigin
 StorageState = dict[str, Any]
 _TAB_STORAGE = "replilabTabStorage"
 _HTML = {"", "text/html", "application/xhtml+xml"}
-_QUIET, _MAX_SETTLE = 0.5, 6.0
+_QUIET, _MAX_SETTLE = 0.5, 10.0
+_SIZE = "() => document.getElementsByTagName('*').length"
 
 
 async def _read_tab_storage(page: Page) -> dict[str, dict[str, str]]:
@@ -240,13 +241,24 @@ class CrawlSession:
             return page
 
         async def settle(page: Page, pressed: bool = False) -> None:
-            """Attende mezzo secondo di silenzio, così le risposte lente vengono viste."""
+            """Attende mezzo secondo senza richieste né elementi nuovi nella pagina: un gestionale
+            può costruire la schermata anche quando la rete tace."""
             nonlocal last_change
             if pressed:
                 # Si conta dal clic: la pagina può cambiare qualche istante dopo.
                 last_change = time.monotonic()
             deadline = time.monotonic() + _MAX_SETTLE
-            while time.monotonic() < deadline:
+            size = -1
+            while (left := deadline - time.monotonic()) > 0:
+                try:
+                    # Se la pagina è occupata la risposta tarda: è un'attesa utile.
+                    found = await asyncio.wait_for(page.evaluate(_SIZE), left)
+                except (Error, TimeoutError):
+                    found = -1  # sta navigando
+                if found != size:
+                    if size != -1:
+                        last_change = time.monotonic()
+                    size = found
                 if not active and time.monotonic() - last_change >= _QUIET:
                     return
                 await page.wait_for_timeout(100)

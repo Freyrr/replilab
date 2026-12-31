@@ -1,0 +1,51 @@
+# Dolibarr self-hosted: gestionale con pagine generate dal server e schede come `card.php?id=3`.
+# I digest bloccano le versioni; non usare il tag latest.
+services:
+  backend:
+    # Il progetto di validazione è isolato: niente conflitto con l'API principale su 8000.
+    ports: !override ["127.0.0.1:${VALIDATION_API_PORT:-18000}:8000"]
+
+  dolibarr-db:
+    image: mariadb:11@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    environment:
+      MARIADB_DATABASE: dolidb
+      MARIADB_USER: dolibarr
+      MARIADB_PASSWORD: solo-prova-locale
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    # Dati solo in memoria: ogni avvio riparte da zero.
+    tmpfs: ["/var/lib/mysql"]
+    networks: [dolibarr]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  dolibarr:
+    image: dolibarr/dolibarr:22.0.5@sha256:4618dc7cdfd6835020a1ef48e48593de060f5da007aa676b1bdbcb34d1e1e022
+    environment:
+      DOLI_DB_HOST: dolibarr-db
+      DOLI_DB_USER: dolibarr
+      DOLI_DB_PASSWORD: solo-prova-locale
+      DOLI_ADMIN_LOGIN: amministratore
+      DOLI_ADMIN_PASSWORD: solo-prova-locale
+      DOLI_URL_ROOT: http://dolibarr
+      DOLI_ENABLE_MODULES: Societe,Product,Propale,Commande,Facture
+      # I dati dimostrativi verrebbero scaricati da internet: li crea lo script di prova.
+      DOLI_INIT_DEMO: "0"
+    depends_on:
+      dolibarr-db: { condition: service_healthy }
+    tmpfs: ["/var/www/documents"]
+    volumes: ["./validation/seeds/dolibarr.php:/seed.php:ro"]
+    ports: ["127.0.0.1:${VALIDATION_TARGET_PORT:-3100}:80"]
+    networks: [target, dolibarr]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/index.php"]
+      interval: 3s
+      timeout: 10s
+      retries: 100
+
+networks:
+  # Il database è raggiungibile solo da Dolibarr.
+  dolibarr:
+    internal: true

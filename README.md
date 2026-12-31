@@ -89,6 +89,8 @@ Per una prova controllata su un'applicazione reale self-hosted:
 python scripts/validate_realworld.py --target juice-shop
 python scripts/validate_realworld.py --target gitea
 python scripts/validate_realworld.py --target odoo
+python scripts/validate_realworld.py --target dolibarr
+python scripts/validate_realworld.py --target erpnext
 ```
 
 Usa un progetto Compose isolato, non siti pubblici e non lo stack principale.

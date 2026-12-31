@@ -281,6 +281,88 @@ Gitea e Juice Shop, ripetuti, non perdono nulla di ciò che trovavano prima.
 Resta aperto il CRM, che dipende da `/web/action/run`: può scrivere, quindi non
 viene approvata.
 
+## Quarto bersaglio: Dolibarr
+
+`validation/compose.dolibarr.yaml` avvia Dolibarr 22.0.5 (digest bloccato) con
+clienti, prodotti, preventivi, ordini e fatture: un gestionale con pagine generate
+dal server, dove `card.php?id=3` apre un record. I dati sono sintetici, creati da
+`validation/seeds/dolibarr.php`; il database sta in memoria.
+
+```bash
+python scripts/validate_realworld.py --target dolibarr
+```
+
+Risultati del 31 dicembre 2026, con lo stesso limite di 60 pagine:
+
+| | codice precedente | codice attuale |
+| --- | --- | --- |
+| pagine attese | 5 su 10 | 10 su 10 |
+| entità attese | 0 su 5 | 5 su 5 |
+| link che modificano dati, non aperti | 4 | 82 |
+
+Blueprint valido, scan dei segreti passato. I run hanno fatto correggere:
+
+- schede distinte da un parametro, prima confuse in una pagina sola;
+- link con un token anti-falsificazione, prima seguiti;
+- filtri dell'elenco scambiati per campi del record;
+- linguette di una scheda scambiate per entità.
+
+Resta aperto un doppione: il cliente è `Societe` ma anche `Comm`, perché ha due
+schede in due cartelle.
+
+## Quinto bersaglio: ERPNext
+
+`validation/compose.erpnext.yaml` avvia ERPNext 15.129.5 (digest bloccato) con i
+suoi dati dimostrativi: un gestionale costruito dal browser, dove ogni documento
+dichiara il proprio tipo e ha per indirizzo un codice o un nome. Il primo avvio
+richiede circa 7 minuti e l'immagine occupa circa 4 GB. Il database si perde quando
+i container si fermano.
+
+```bash
+python scripts/validate_realworld.py --target erpnext
+```
+
+Risultati del 31 dicembre 2026:
+
+| | prima misura | ultima misura |
+| --- | --- | --- |
+| pagine visitate | 40 | 50 |
+| API attese | 0 su 1 | 1 su 1 |
+| entità attese | 2 su 5 | 4 su 5 |
+| pagine attese | elenco diverso | 6 su 7 |
+| scan dei segreti | **fallito** | passato |
+
+**Il confronto non è alla pari.** Tra le due misure sono cambiate anche le
+condizioni: si parte dall'elenco degli ordini e non dalla pagina iniziale, il
+limite passa da 40 a 50 pagine, le letture approvate sono di più e l'elenco delle
+pagine attese è stato riscritto. Il miglioramento non viene quindi solo dal codice.
+
+I run hanno fatto correggere:
+
+- **un'email salvata in chiaro**: ERPNext usa l'indirizzo dell'utente come nome di
+  un campo, e si oscuravano solo i valori. Ora si oscurano anche i nomi. Le analisi
+  già salvate non vengono ripulite;
+- pagine lette quando c'era solo la cornice: ora si aspetta anche che il numero di
+  elementi smetta di cambiare, per 10 secondi al massimo;
+- script, fogli di stile e immagini contati come API;
+- record senza `id`, elenchi con colonne separate dai valori e schede con un codice
+  o un nome nell'indirizzo (ADR-022).
+
+Restano fuori le fatture (`/app/sales-invoice` e `SalesInvoice`). Il limite di 50
+pagine ne ha lasciate 185 da visitare: è la causa probabile, non verificata. `user_settings.save` e
+`create_dashboard_settings` non sono approvate, perché scrivono.
+
+## Controllo di regressione
+
+Con lo stesso codice, il 31 dicembre 2026 sono stati ripetuti gli altri bersagli.
+I recall sono quelli di prima:
+
+| | pagine attese (estese) | API | entità |
+| --- | --- | --- | --- |
+| Juice Shop | 0,833 | 1,0 | 1,0 |
+| Gitea | 0,7 | non previste | 0,5 |
+| Odoo | 0,75 | 0,667 | 0,75 |
+
 ## Regole di sicurezza per nuovi bersagli
 
 - immagine e versione bloccate, mai `latest`;

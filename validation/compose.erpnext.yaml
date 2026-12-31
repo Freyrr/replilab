@@ -1,0 +1,56 @@
+# ERPNext self-hosted: gestionale che descrive i propri modelli e identifica i record con un nome.
+# I digest bloccano le versioni; non usare il tag latest.
+services:
+  backend:
+    # Il progetto di validazione è isolato: niente conflitto con l'API principale su 8000.
+    ports: !override ["127.0.0.1:${VALIDATION_API_PORT:-18000}:8000"]
+
+  erpnext-db:
+    image: mariadb:11@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_ROOT_PASSWORD: solo-prova-locale
+    # Dati solo in memoria: ogni avvio riparte da zero.
+    tmpfs: ["/var/lib/mysql"]
+    networks: [erpnext]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  erpnext-redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    networks: [erpnext]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  erpnext:
+    image: frappe/erpnext:v15.129.5@sha256:3f8157748d898887617c83fc822499d1aa8d153c9c30bbf3b057a5b8befccb7d
+    command: ["bash", "/seeds/erpnext-start.sh"]
+    environment:
+      DB_PASSWORD: solo-prova-locale
+      ADMIN_PASSWORD: solo-prova-locale
+      BACKEND: 127.0.0.1:8000
+      SOCKETIO: 127.0.0.1:9000
+      FRAPPE_SITE_NAME_HEADER: prova
+      GUNICORN_WORKERS: "1"
+    depends_on:
+      erpnext-db: { condition: service_healthy }
+      erpnext-redis: { condition: service_healthy }
+    volumes: ["./validation/seeds:/seeds:ro"]
+    ports: ["127.0.0.1:${VALIDATION_TARGET_PORT:-3100}:8080"]
+    networks: [target, erpnext]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 5s
+      timeout: 10s
+      retries: 200
+
+networks:
+  # Database e code sono raggiungibili solo da ERPNext.
+  erpnext:
+    internal: true

@@ -39,7 +39,7 @@ from app.services.crawler.crawl4ai_adapter import (
 )
 from app.services.crawler.policy import CrawlPolicy, PolicyViolation, format_origin, parse_origin
 from app.services.crawler.resolver import OriginResolver
-from app.services.crawler.urls import is_destructive, normalize_url, path_template
+from app.services.crawler.urls import has_action_token, is_destructive, normalize_url, path_template
 from app.services.llm.naming import PROMPT_VERSION
 from app.services.secrets import SecretBox
 
@@ -363,10 +363,10 @@ class RunExecutor:
             url = normalize_url(link, base)
             if url is None or not self._in_scope(url) or has_personal_data(unquote(url)):
                 continue
-            if is_destructive(url):
+            if is_destructive(url) or has_action_token(link):
                 found[url] = ("skipped", "Link con possibili effetti")
             else:
-                found[url] = ("pending", None)
+                found.setdefault(url, ("pending", None))
         self._repository.enqueue(self._run.id, found, depth)
 
     def _in_scope(self, url: str | None) -> bool:

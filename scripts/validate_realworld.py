@@ -415,7 +415,7 @@ def collect_validation(
     target_read = client.post(
         f"/projects/{project_id}/targets",
         {
-            "start_url": target["origin"],
+            "start_url": target["origin"] + target.get("start_path", ""),
             "authorization_note": target["authorization_note"],
             "authorization_confirmed": True,
             "purpose": "source",

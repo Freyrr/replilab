@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from app.core.redaction import redact_text
+
 Schema = dict[str, Any]
 
 
@@ -21,7 +23,11 @@ def infer_schema(value: Any) -> Schema:
         for item in value:
             items = merge_schemas(items, infer_schema(item))
         return {"type": "array", "items": items}
-    properties = {str(key): infer_schema(item) for key, item in value.items()}
+    properties: dict[str, Schema] = {}
+    for key, item in value.items():
+        # Un nome come `utente@example.com` è un dato, non un campo.
+        name = redact_text(str(key))
+        properties[name] = merge_schemas(properties.get(name), infer_schema(item))
     return {"type": "object", "properties": properties, "required": sorted(properties)}
 
 

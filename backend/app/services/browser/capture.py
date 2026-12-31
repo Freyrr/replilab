@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.core.redaction import redact_emails, redact_html, redact_labels, redact_text
 from app.schemas.components import Button, Components, Form, Step
-from app.services.crawler.urls import path_template
+from app.services.crawler.urls import is_card, path_template
 
 # Quanto attendere un campo o un pulsante che dovrebbe già esserci.
 _CONTROL_TIMEOUT = 5_000
@@ -326,7 +326,8 @@ _READ_PAGE = r"""
   const details = [];
   const detail = (name, value) => {
     const label = text(name).replace(/\s*:$/, "");
-    if (label && label.length <= 40 && details.length < 100) {
+    const known = details.some((d) => d.label === label);
+    if (label && label.length <= 40 && !known && details.length < 100) {
       details.push({ label, links: hrefs([value]) });
     }
   };
@@ -417,7 +418,7 @@ def _record_link(urls: list[str], page_url: str) -> str:
     origin = page_url.split("/", 3)[:3]
     templates = {path_template(url) for url in urls if url.split("/", 3)[:3] == origin}
     template = templates.pop() if len(templates) == 1 else ""
-    return template if "{id}" in template else ""
+    return template if is_card(template) else ""
 
 
 async def capture_page(page: Page) -> PageCapture:

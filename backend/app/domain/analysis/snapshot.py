@@ -53,13 +53,38 @@ def action_evidence(action: UserAction) -> list[UUID]:
     return [UUID(item) for item in (action.result or {}).get("evidence", [])]
 
 
+_SCRIPT = re.compile(r"(?i)^(.+)\.(?:php\d?|aspx?|jspx?|do|cfm|cgi|pl)$")
+_GENERIC = re.compile(
+    r"(?i)^(card|view|details?|show|display|fiche|scheda|record|item|profile|edit|list|index"
+    r"|browse|search|main|home|page)$"
+)
+_VERB = re.compile(r"(?i)^(view|show|edit|list|browse)_(?=.)")
+
+
 def resource_of(template: str) -> str:
     """Il nome della risorsa in un percorso: `/api/orders/{id}/status` -> `orders`."""
-    segments = [segment for segment in split_origin(template)[1].split("/") if segment]
+    path = split_origin(template)[1].partition("?")[0]
+    segments = [segment for segment in path.split("/") if segment]
+    if segments and (script := _SCRIPT.match(segments[-1])) and "{id}" not in segments:
+        # `/orders/card.php?id=3` e `/orders/list.php` parlano di ordini, non di schede.
+        name = _VERB.sub("", script[1])
+        if _GENERIC.match(name):
+            return segments[-2] if len(segments) > 1 else ""
+        return name
     if "{id}" in segments:
         index = len(segments) - 1 - segments[::-1].index("{id}")
         return segments[index - 1] if index else ""
     return segments[-1] if segments else ""
+
+
+def generic_script(template: str) -> str:
+    """`card` per `/orders/card.php`: dice che cosa fa la pagina, non di che cosa parla."""
+    script = _SCRIPT.match(split_origin(template)[1].partition("?")[0].rpartition("/")[2])
+    return script[1].lower() if script and _GENERIC.match(script[1]) else ""
+
+
+def folder_of(template: str) -> str:
+    return template.partition("?")[0].rpartition("/")[0]
 
 
 def singular(word: str) -> str:

@@ -48,3 +48,58 @@ async def test_fields_and_references_come_from_the_pages(
     names = {a["name"]: a for a in entities["Invoice"]["attributes"]["attributes"]}
     assert names["cliente"]["references"] == "Customer"
     assert names["scadenza"]["label"] == "Scadenza"
+
+
+@pytest.mark.browser
+async def test_cards_with_a_parameter_and_links_with_effects(
+    lab: Lab, requested: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listing = (
+        "<main><h1>Ordini</h1><a href='/orders/card.php?action=create'>Nuovo</a>"
+        "<table><tr><th>Rif.</th><th>Cliente</th></tr>"
+        "<tr><td><a href='/orders/card.php?id=1'>O1</a></td>"
+        "<td><a href='/company/card.php?socid=4'>Ditta</a></td></tr></table></main>"
+    )
+    card = "<main><h1>Ordine</h1><a href='/orders/card.php?id=1&action=riapri&token=3f'>Riapri</a>"
+    pages = {
+        "/": "<a href='/orders/list.php'>Ordini</a>",
+        "/orders/list.php": listing,
+        "/orders/card.php": card,
+        "/company/card.php": "<h1>Ditta</h1>",
+    }
+    monkeypatch.setattr(site, "PAGES", {path: (site.HTML, body) for path, body in pages.items()})
+    lab.start("Visitatore", lab.add_target(ORIGIN))
+    await lab.work()
+    templates = {p["template"] for p in lab.get(f"/projects/{lab.project}/pages")}
+    assert templates == {
+        "/",
+        "/orders/list.php",
+        "/orders/card.php?id={id}",
+        "/orders/card.php?action=create",
+        "/company/card.php?socid={id}",
+    }
+    # Il token dice che il link modifica dati: non si apre, nemmeno senza token.
+    assert not [path for path in requested if "riapri" in path]
+    entities = {e["name"] for e in lab.get(f"/projects/{lab.project}/entities")}
+    assert entities == {"Order", "Company"}
+
+
+@pytest.mark.browser
+async def test_content_built_after_the_last_request(
+    lab: Lab, requested: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La rete tace, ma la pagina continua a comporsi: il link arriva per ultimo."""
+    script = (
+        "let n = 0; const timer = setInterval(() => {"
+        "const last = ++n === 5; const e = document.createElement(last ? 'a' : 'p');"
+        "e.textContent = 'Parte ' + n; if (last) { e.href = '/ordini'; clearInterval(timer); }"
+        "document.querySelector('main').append(e); }, 350)"
+    )
+    pages = {
+        "/": f"<main><h1>Vendite</h1></main><script>{script}</script>",
+        "/ordini": "<h1>O</h1>",
+    }
+    monkeypatch.setattr(site, "PAGES", {path: (site.HTML, body) for path, body in pages.items()})
+    lab.start("Visitatore", lab.add_target(ORIGIN))
+    await lab.work()
+    assert {p["template"] for p in lab.get(f"/projects/{lab.project}/pages")} == {"/", "/ordini"}

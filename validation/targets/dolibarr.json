@@ -1,0 +1,51 @@
+{
+  "name": "dolibarr",
+  "title": "Dolibarr 22.0.5 self-hosted",
+  "service": "dolibarr",
+  "supporting_services": ["dolibarr-db"],
+  "start_timeout": 600,
+  "compose_file": "validation/compose.dolibarr.yaml",
+  "origin": "http://dolibarr",
+  "local_url": "http://127.0.0.1:3100",
+  "provisioning": {
+    "username": "cliente-prova",
+    "command": ["php", "/seed.php"]
+  },
+  "authorization_note": "Applicazione open-source avviata localmente in Docker per la validazione di Replilab; ambiente usa e getta, dati sintetici.",
+  "limits": {
+    "max_pages": 60,
+    "max_depth": 4,
+    "max_per_template": 2,
+    "max_interactions": 10,
+    "delay_ms": 150,
+    "max_minutes": 10
+  },
+  "expectations": {
+    "core": {
+      "pages": ["/index.php"],
+      "api_endpoints": [],
+      "entities": []
+    },
+    "extended": {
+      "pages": [
+        "/societe/list.php",
+        "/societe/card.php?socid={id}",
+        "/product/list.php",
+        "/product/card.php?id={id}",
+        "/commande/list.php",
+        "/commande/card.php?id={id}",
+        "/compta/facture/list.php",
+        "/compta/facture/card.php?id={id}",
+        "/contact/list.php",
+        "/contact/card.php?id={id}"
+      ],
+      "api_endpoints": [],
+      "entities": ["Societe", "Product", "Commande", "Facture", "Contact"]
+    }
+  },
+  "thresholds": {
+    "core_page_recall": 1.0,
+    "extended_page_recall": 0.5,
+    "evidence_coverage": 1.0
+  }
+}

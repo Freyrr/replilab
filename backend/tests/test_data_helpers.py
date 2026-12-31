@@ -5,8 +5,16 @@ import pytest
 
 from app.core.json_schema import infer_schema, merge_schemas
 from app.core.redaction import redact_html, redact_json, redact_text
+from app.domain.analysis.snapshot import resource_of
 from app.services.artifacts import ArtifactStore
-from app.services.crawler.urls import is_destructive, normalize_url, path_template
+from app.services.crawler.urls import (
+    has_action_token,
+    is_card,
+    is_destructive,
+    normalize_url,
+    path_template,
+    record_id,
+)
 from app.services.passwords import hash_password, verify_password
 from app.services.secrets import SecretBox
 
@@ -45,8 +53,44 @@ def test_path_template() -> None:
     base = "https://example.test"
     assert path_template(f"{base}/orders/12/items/{uuid4()}") == "/orders/{id}/items/{id}"
     assert path_template(f"{base}/orders/new") == "/orders/new"
+    assert path_template(f"{base}/orders/SAL-ORD-2026-00005") == "/orders/{id}"
+    assert path_template(f"{base}/item/SKU004") == "/item/{id}"
+    assert path_template(f"{base}/app/customer/Ditta%20Rossi%20Srl") == "/app/customer/{id}"
+    assert path_template(f"{base}/Chi%20siamo") == "/Chi%20siamo"
+    assert path_template(f"{base}/news/covid-19") == "/news/covid-19"
     assert path_template(base) == "/"
     assert path_template(f"{base}/#/orders/12?tab=1") == "/#/orders/{id}"
+
+
+@pytest.mark.parametrize(
+    ("path", "template", "resource"),
+    [
+        ("/orders/card.php?id=3&saved=1", "/orders/card.php?id={id}", "orders"),
+        ("/societe/card.php?socid=7", "/societe/card.php?socid={id}", "societe"),
+        ("/orders/list.php", "/orders/list.php", "orders"),
+        # Il cliente qui è un filtro dell'elenco, non il record mostrato.
+        ("/orders/list.php?socid=7", "/orders/list.php", "orders"),
+        ("/orders/card.php?action=create", "/orders/card.php?action=create", "orders"),
+        ("/orders/card.php?id=3&action=edit", "/orders/card.php?id={id}&action=edit", "orders"),
+        ("/view_invoice.php?id=3", "/view_invoice.php?id={id}", "invoice"),
+        ("/invoice.aspx?ID=3", "/invoice.aspx?ID={id}", "invoice"),
+        ("/orders?sort=name&page=2", "/orders", "orders"),
+        ("/orders?action=nome", "/orders", "orders"),
+        ("/orders?id=nuovo", "/orders", "orders"),
+    ],
+)
+def test_records_told_apart_by_a_parameter(path: str, template: str, resource: str) -> None:
+    found = path_template(f"https://example.test{path}")
+    assert (found, resource_of(found)) == (template, resource)
+    assert is_card(found) == found.endswith("{id}")
+
+
+def test_links_with_an_anti_forgery_token_have_effects() -> None:
+    assert has_action_token("/orders/card.php?action=modif&token=3f&id=1")
+    assert has_action_token("/a?_csrf_token=x")
+    assert not has_action_token("/orders/card.php?id=1&tokens=3")
+    assert record_id("https://example.test/orders/card.php?saved=1&id=31") == "31"
+    assert record_id("https://example.test/orders/31") == "31"
 
 
 def test_client_routes_are_pages_and_anchors_are_not() -> None:
@@ -71,6 +115,14 @@ def test_redaction_of_captured_data() -> None:
     assert data["id"] == 7
     assert "a.b@c.test" not in str(data)
     assert data["password"] != "x"
+
+
+def test_personal_data_used_as_a_field_name() -> None:
+    body = {"user_info": {"a.b@c.test": {"name": "A"}, "d.e@c.test": {"name": "B", "zone": "x"}}}
+    schema = infer_schema(body)
+    assert "c.test" not in str(redact_json(body)) + str(schema)
+    (known,) = schema["properties"]["user_info"]["properties"].values()
+    assert known["required"] == ["name"]
     assert "4111 1111 1111 1111" not in redact_text("carta 4111 1111 1111 1111")
     html = redact_html('<input type="hidden" name="csrf" value="abc"><input value="ok">')
     assert "abc" not in html

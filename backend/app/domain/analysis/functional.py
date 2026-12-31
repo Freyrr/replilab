@@ -26,7 +26,7 @@ def _has_login(page: Page) -> bool:
 
 
 def _view_name(template: str, pages: list[Page]) -> str:
-    if "{id}" in template and len({page.url for page in pages}) != 1:
+    if "{id}" in template and "&" not in template and len({page.url for page in pages}) != 1:
         return f"Dettaglio di {resource_of(template)}"
     return pages[0].heading or pages[0].title or template
 

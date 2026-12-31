@@ -41,7 +41,10 @@ def redact_json(value: Any, depth: int = 0) -> Any:
         return REDACTED
     if isinstance(value, dict):
         return {
-            str(k): REDACTED if is_sensitive_name(str(k)) else redact_json(v, depth + 1)
+            # Anche il nome può essere un dato: {"utente@example.com": {...}}.
+            redact_text(str(k)): REDACTED
+            if is_sensitive_name(str(k))
+            else redact_json(v, depth + 1)
             for k, v in list(value.items())[:100]
         }
     if isinstance(value, list):

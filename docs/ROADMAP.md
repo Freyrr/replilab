@@ -14,14 +14,14 @@ usano l'app demo del progetto, mai siti pubblici.
 | 6 | Workflow Intelligence | completata | `test_analysis.py` |
 | 7 | Blueprint Generator | completata | `test_blueprint.py` |
 | 8 | Reconstruction & Comparison | completata | `test_reconstruction.py` |
-| 9 | Validazione su applicazioni reali | in corso | `validate_realworld.py`: `juice-shop`, `gitea`, `odoo` |
+| 9 | Validazione su applicazioni reali | in corso | `validate_realworld.py`: `juice-shop`, `gitea`, `odoo`, `dolibarr`, `erpnext` |
 
 ## Limiti noti
 - L'accesso è di un solo amministratore locale: non ci sono ruoli, inviti né
   gestione multiutente. Va comunque usata solo su questo computer.
 - La validazione reale copre una SPA (Juice Shop), un'applicazione con pagine
-  generate dal server (Gitea) e un gestionale (Odoo), tutti locali. Manca lo
-  staging di un committente.
+  generate dal server (Gitea) e tre gestionali (Odoo, Dolibarr, ERPNext), tutti
+  locali. Manca lo staging di un committente.
 - Le applicazioni che leggono con `POST` mostrano i dati solo dopo che una persona
   ha dichiarato quelle letture, una per una (ADR-019). GraphQL non è coperto.
 - Se c'è un accesso, metà del limite di pagine resta per dopo il login; a pari
@@ -47,8 +47,8 @@ usano l'app demo del progetto, mai siti pubblici.
 - Dopo l'accesso le pagine pubbliche si rivedono una volta: se offrono comandi
   nuovi, si conservano sia la versione del visitatore sia quella di chi è entrato.
 - Un pulsante presente in quasi tutte le pagine si prova una volta sola.
-- Email, carte e token vengono oscurati nei testi, non negli screenshot. Gli
-  indirizzi perdono i parametri con un'email; quelli con un'email nel percorso non
+- Email, carte e token vengono oscurati nei testi e nei nomi dei campi, non negli
+  screenshot. Gli indirizzi perdono i parametri con un'email; quelli con un'email nel percorso non
   si visitano.
 - Una registrazione non viene scambiata per un accesso se chiede due password, o
   se lo dicono l'indirizzo o il campo.

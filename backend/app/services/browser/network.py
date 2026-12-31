@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
@@ -15,6 +16,7 @@ from app.core.redaction import redact_json
 from app.services.crawler.policy import READ_ONLY_METHODS, CrawlPolicy, format_origin, parse_origin
 
 _MAX_BODY = 1_000_000
+_INTERFACE = re.compile(r"(?i)(text|application)/(x-)?(javascript|ecmascript|css)$|image/|font/")
 
 
 class Observation(BaseModel):
@@ -69,6 +71,8 @@ class NetworkRecorder:
         is_write = request.method not in READ_ONLY_METHODS
         if not (is_json or is_write or request.resource_type in {"xhr", "fetch"}):
             return None
+        if not is_write and _INTERFACE.match(content_type):
+            return None  # parti dell'interfaccia caricate da uno script, non dati
         sent, received = _request_body(request), None
         if is_json:
             try:
