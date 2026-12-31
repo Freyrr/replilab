@@ -1,28 +1,29 @@
-# ADR-017: scadenza dei dati raccolti
+# ADR-017: expiry of collected data
 
-**Stato:** accettato (2026-12-28)
+**English** · [Italiano](../it/ADR/017-data-retention.md)
 
-**Contesto:** schermate, DOM e risposte delle API possono contenere dati
-riservati dell'applicazione analizzata. La specifica (sezione 14) chiede una
-conservazione configurabile; finora si poteva solo eliminare l'intero progetto.
+**Status:** accepted (2026-12-28)
 
-**Decisione:** ogni progetto può avere una durata in giorni, da 1 a 3650. Senza
-durata, che è il valore iniziale, nulla viene eliminato. Il worker controlla
-all'avvio e poi ogni ora, solo tra una discovery e l'altra.
+**Context:** screenshots, DOM and API responses may contain confidential data of the
+analysed application. The specification (section 14) asks for configurable retention;
+until now the only option was to delete the whole project.
 
-- Scadono le discovery inattive da più giorni della durata, con pagine, azioni,
-  prove, confronti, sessioni salvate e risultati intermedi dell'analisi.
-  Valgono anche quelle sospese o in attesa; mai quelle in coda o al lavoro.
-- Un Blueprint contiene le prove di tutte le discovery precedenti: scade con la
-  prima di queste, anche se è recente. Si può esportare prima o ricreare dopo.
-- I file si eliminano solo se nessun'altra prova li usa, e prima delle righe:
-  se l'operazione si interrompe, al controllo successivo si riprova.
-- Il modello viene ricalcolato sulle discovery rimaste. Gli elementi confermati
-  o scartati da una persona restano, senza le prove eliminate e da rivedere.
+**Decision:** every project can have a duration in days, from 1 to 3650. Without a
+duration, which is the initial value, nothing is deleted. The worker checks at startup
+and then every hour, only between one discovery and the next.
 
-**Conseguenze:** l'eliminazione non si può annullare, perciò l'interfaccia
-chiede conferma. Nomi, descrizioni e attributi degli elementi confermati, e il
-registro delle revisioni, restano fino all'eliminazione del progetto. Le copie
-esportate e i backup del database non sono coperti.
+- Discoveries inactive for longer than the duration expire, with their pages, actions,
+  evidence, comparisons, saved sessions and intermediate analysis results. This includes
+  paused or waiting ones; never those queued or running.
+- A Blueprint contains the evidence of all previous discoveries: it expires with the
+  first of these, even if it is recent. It can be exported before or recreated after.
+- Files are deleted only if no other evidence uses them, and before the rows: if the
+  operation is interrupted, the next check tries again.
+- The model is recomputed from the remaining discoveries. Elements confirmed or rejected
+  by a person stay, without the deleted evidence and marked for review.
 
-**Verifica:** `test_retention.py`.
+**Consequences:** deletion cannot be undone, so the interface asks for confirmation.
+Names, descriptions and attributes of confirmed elements, and the review log, stay until
+the project is deleted. Exported copies and database backups are not covered.
+
+**Verification:** `test_retention.py`.

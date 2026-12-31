@@ -1,8 +1,11 @@
 # Contributing to Replilab
 
+**English** · [Italiano](CONTRIBUTING.it.md)
+
 Thanks for helping. Issues and pull requests are welcome in English or Italian.
-The interface is in English and Italian: new texts need both. Code comments and
-documentation are in Italian: please keep new ones consistent.
+The interface is in English and Italian: new texts need both. So does the documentation:
+the main version is in English, the Italian one is in `docs/it/` and in the `.it.md`
+files. Code comments are in Italian.
 
 ## Report a problem
 
@@ -14,7 +17,7 @@ tokens, personal data or captures of sites you are not allowed to share.
 
 1. For anything bigger than a small fix, open an issue first so we can agree on it.
 2. Read the [roadmap](docs/ROADMAP.md), the [decisions](docs/ADR/) and
-   [AGENTS.md](AGENTS.md), which holds the development rules. Where the decisions and
+   [AGENTS.md](AGENTS.md), which holds the development rules (in Italian). Where the decisions and
    the specification differ, the decisions win.
 3. Fork the repository, create a branch and keep the pull request to one topic.
 4. Add tests for every new behaviour. Tests must not use public sites.

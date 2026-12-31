@@ -1,89 +1,91 @@
 # Replilab
 
-Piattaforma per analizzare applicazioni web **autorizzate** e produrre un
-Reconstruction Blueprint verificabile. Nella specifica si chiama "WRE Platform".
+**English** · [Italiano](README.it.md)
 
-Stato: fasi 0-8 realizzate; validate tre applicazioni reali locali. Limiti noti nella
-[roadmap](docs/ROADMAP.md). Vedi anche [specifica](docs/PROJECT_SPEC.md),
-[decisioni](docs/ADR/) e [validazione reale](docs/VALIDATION_REAL_APPLICATIONS.md).
+A platform that analyses **authorised** web applications and produces a verifiable
+Reconstruction Blueprint. The specification calls it "WRE Platform".
 
-[Sito del progetto](https://freyrr.github.io/replilab/) ·
-[Scarica l'ultima versione](https://github.com/Freyrr/replilab/releases/latest)
+Status: phases 0-8 done; validated on five real applications running locally. Known
+limits are in the [roadmap](docs/ROADMAP.md). See also the
+[specification](docs/PROJECT_SPEC.md), the [decisions](docs/ADR/) and the
+[real-world validation](docs/VALIDATION_REAL_APPLICATIONS.md).
 
-## Avvio
+[Project website](https://freyrr.github.io/replilab/) ·
+[Download the latest version](https://github.com/Freyrr/replilab/releases/latest)
 
-Serve solo Docker con Compose. Prima del primo accesso copia `.env.example` in `.env`
-e imposta `REPLILAB_ADMIN_PASSWORD` con almeno 12 caratteri: senza password la
-dashboard resta bloccata e il login risponde che l'autenticazione non è configurata.
+## Getting started
+
+All you need is Docker with Compose. Before signing in for the first time, copy
+`.env.example` to `.env` and set `REPLILAB_ADMIN_PASSWORD` to at least 12 characters:
+without a password the dashboard stays locked and the login reports that
+authentication is not configured.
 
 ```
 docker compose up --build --wait
 ```
 
-L'accesso usa un solo amministratore locale, di default `admin`. La sessione dura
-12 ore. Per cambiare la password modifica `.env` ed esegui
-`docker compose up -d --wait backend` (`restart` non rilegge il file): le sessioni
-aperte si chiudono. Dopo 5 tentativi falliti l'accesso si blocca per
-un massimo di 60 secondi.
+There is a single local administrator, `admin` by default. A session lasts 12 hours.
+To change the password, edit `.env` and run `docker compose up -d --wait backend`
+(`restart` does not read the file again): open sessions are closed. After 5 failed
+attempts, sign-in is blocked for up to 60 seconds.
 
-| Servizio | Indirizzo |
+| Service | Address |
 | --- | --- |
 | Dashboard | http://localhost:5173 |
-| Documentazione API | http://localhost:8000/docs |
-| App demo di test | http://localhost:8100 |
+| API documentation | http://localhost:8000/docs |
+| Demo app for testing | http://localhost:8100 |
 
-Tutte le porte sono aperte solo su questo computer. `docker compose down` ferma
-lo stack e conserva i dati. I valori modificabili sono in `.env.example`.
+All ports are open on this computer only. `docker compose down` stops the stack and
+keeps the data. The values you can change are in `.env.example`.
 
-## Uso
+## Usage
 
-1. **Progetto**: crea un progetto e aggiungi un target. Devi dichiarare di
-   essere autorizzato ad analizzarlo.
-2. **Discovery**: avvia l'esplorazione. Se trova un login si ferma e ti chiede
-   i dati, usati una volta e poi cancellati. Le CAPTCHA non vengono aggirate.
-3. **Azioni**: ciò che scrive dati resta fermo. Per eseguirlo servono l'opzione
-   del progetto e la tua approvazione, ogni volta.
-4. **Modello** e **Diagrammi**: controlla, correggi o rifiuta i risultati.
-   Ognuno rimanda alle evidenze e indica se è osservato, dedotto o ipotetico.
-5. **Blueprint**: genera e scarica lo ZIP da dare a chi ricostruisce.
-6. **Confronto**: aggiungi la ricostruzione come target, analizzala con lo
-   stesso ruolo e confrontala con l'originale.
+1. **Project**: create a project and add a target. You must declare that you are
+   authorised to analyse it.
+2. **Discovery**: start the exploration. If it finds a login it stops and asks for the
+   credentials, which are used once and then deleted. CAPTCHAs are not bypassed.
+3. **Actions**: anything that writes data stays on hold. Running it takes the project
+   option and your approval, every time.
+4. **Model** and **Diagrams**: check, correct or reject the results. Each one points to
+   its evidence and says whether it is observed, inferred or hypothetical.
+5. **Blueprint**: generate and download the ZIP for whoever does the reconstruction.
+6. **Comparison**: add the reconstruction as a target, analyse it with the same role
+   and compare it with the original.
 
-Dalla pagina del progetto si può far scadere i dati raccolti dopo un numero di giorni
-(ADR-017): di default restano finché non elimini il progetto.
+From the project page you can make collected data expire after a number of days
+(ADR-017): by default it stays until you delete the project.
 
-I siti su rete privata, compresa l'app demo, sono bloccati. Per provare con la
-demo e la sua ricostruzione scrivi in `.env`:
+Sites on private networks, including the demo app, are blocked. To try the demo and
+its reconstruction, add this to `.env`:
 
 ```
 REPLILAB_PRIVATE_ORIGINS=http://demo:8000,http://rebuild:8000
 ```
 
-poi avvia con `docker compose --profile rebuild up --build --wait` e usa
-`http://demo:8000` come target e `http://rebuild:8000` come ricostruzione.
+then start with `docker compose --profile rebuild up --build --wait` and use
+`http://demo:8000` as the target and `http://rebuild:8000` as the reconstruction.
 
-### Lingua
+### Language
 
-L'interfaccia è in italiano e in inglese: si cambia con il pulsante in alto a destra.
-Anche Blueprint ed esportazioni escono nella lingua scelta (ADR-021).
+The interface is in English and Italian: switch with the button at the top right.
+Blueprints and exports also come out in the chosen language (ADR-021).
 
-### Modello linguistico (facoltativo)
+### Language model (optional)
 
-Con `REPLILAB_LLM_MODEL` un modello Ollama propone nomi e descrizioni, da
-accettare a mano. Senza GPU è lento: l'analisi lo aspetta al massimo 2 minuti.
-Il modello riceve nomi e percorsi osservati, mai credenziali.
+With `REPLILAB_LLM_MODEL`, an Ollama model suggests names and descriptions, which you
+accept by hand. It is slow without a GPU: the analysis waits for it for 2 minutes at
+most. The model receives observed names and paths, never credentials.
 
-## Verifica
+## Checks
 
 ```
 python scripts/check.py
 ```
 
-Costruisce le immagini, avvia lo stack ed esegue in parallelo lint, tipi, test
-e smoke test. È lo stesso comando usato dalla CI. La prima volta scarica
-Chromium.
+It builds the images, starts the stack and runs lint, type checks, tests and smoke
+tests in parallel. CI uses the same command. The first run downloads Chromium.
 
-Per una prova controllata su un'applicazione reale self-hosted:
+For a controlled test on a real self-hosted application:
 
 ```
 python scripts/validate_realworld.py --target juice-shop
@@ -93,12 +95,12 @@ python scripts/validate_realworld.py --target dolibarr
 python scripts/validate_realworld.py --target erpnext
 ```
 
-Usa un progetto Compose isolato, non siti pubblici e non lo stack principale.
-Metodo e limiti sono in [validazione reale](docs/VALIDATION_REAL_APPLICATIONS.md).
+It uses an isolated Compose project, not public sites and not the main stack. Method
+and limits are in the [real-world validation](docs/VALIDATION_REAL_APPLICATIONS.md).
 
-## Ambiente Python locale
+## Local Python environment
 
-Facoltativo, utile per l'editor e i test unitari:
+Optional, useful for the editor and the unit tests:
 
 ```
 cd backend
@@ -106,23 +108,24 @@ uv sync
 uv run pytest -m "not integration and not browser"
 ```
 
-Librerie e cache restano nel progetto, in `backend/.venv` e `backend/.uv-cache`.
-Chromium si trova solo nell'immagine Docker.
+Libraries and caches stay inside the project, in `backend/.venv` and
+`backend/.uv-cache`. Chromium is only in the Docker image.
 
-## Struttura
+## Structure
 
-- `backend/`: API FastAPI, worker delle discovery, analisi, esportazioni e adapter Crawl4AI
-- `frontend/`: dashboard React (per lavorarci fuori da Docker serve Node 24)
-- `fixtures/demo-app/`: bersaglio controllato per i test, con dati sintetici;
-  gli account di prova sono in `demo_app/store.py`
-- `fixtures/demo-rebuild/`: la demo riscritta dal solo Blueprint, per provare il confronto
-- `validation/`: bersagli self-hosted, aspettative e report delle prove su applicazioni reali
-- `site/`: sito del progetto in inglese, con la versione italiana in `site/it/`, pubblicato da `.github/workflows/pages.yml`
-- `scripts/check.py`: controlli completi
-- `scripts/validate_realworld.py`: validazione manuale contro bersagli reali locali
+- `backend/`: FastAPI API, discovery worker, analysis, exports and Crawl4AI adapter
+- `frontend/`: React dashboard (working on it outside Docker requires Node 24)
+- `fixtures/demo-app/`: controlled target for the tests, with synthetic data; the test
+  accounts are in `demo_app/store.py`
+- `fixtures/demo-rebuild/`: the demo rewritten from the Blueprint alone, to try the comparison
+- `validation/`: self-hosted targets, expectations and reports for the tests on real applications
+- `docs/`: documentation in English, with the Italian version in `docs/it/`
+- `site/`: project website in English, with the Italian version in `site/it/`, published by `.github/workflows/pages.yml`
+- `scripts/check.py`: full checks
+- `scripts/validate_realworld.py`: manual validation against real local targets
 
-## Partecipare e licenza
+## Contributing and license
 
-Le norme per segnalare problemi e proporre modifiche sono in
-[CONTRIBUTING.md](CONTRIBUTING.md). Il progetto è distribuito con licenza
-[Apache 2.0](LICENSE).
+How to report problems and propose changes is explained in
+[CONTRIBUTING.md](CONTRIBUTING.md). The project is released under the
+[Apache 2.0](LICENSE) license.

@@ -1,7 +1,9 @@
 # ADR-002: Evidence-first
 
-**Stato:** accettato
+**English** · [Italiano](../it/ADR/002-evidence-first.md)
 
-**Decisione:** ogni finding significativo conserva riferimenti alle evidenze.
+**Status:** accepted
 
-**Motivo:** verificabilità e riduzione delle allucinazioni.
+**Decision:** every significant finding keeps references to its evidence.
+
+**Reason:** verifiability and fewer hallucinations.

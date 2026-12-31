@@ -1,7 +1,9 @@
 # ADR-001: Hybrid Discovery
 
-**Stato:** accettato
+**English** · [Italiano](../it/ADR/001-hybrid-discovery.md)
 
-**Decisione:** modalità autonoma con checkpoint Human-in-the-Loop.
+**Status:** accepted
 
-**Motivo:** bilancia automazione, controllo e sicurezza.
+**Decision:** autonomous mode with Human-in-the-Loop checkpoints.
+
+**Reason:** it balances automation, control and safety.

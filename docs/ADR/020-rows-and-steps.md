@@ -1,36 +1,37 @@
-# ADR-020: righe, comandi sul singolo record e moduli a passaggi
+# ADR-020: rows, commands on a single record and multi-step forms
 
-**Stato:** accettato (2026-12-29)
+**English** · [Italiano](../it/ADR/020-rows-and-steps.md)
 
-**Contesto:** nei gestionali molte funzioni non stanno in un link o in un modulo:
-si apre un record premendo la sua riga, si agisce da un pulsante o da un menu
-nella riga, si compila un modulo un passaggio alla volta.
+**Status:** accepted (2026-12-29)
 
-**Decisione:** Replilab le prova con le scritture sempre bloccate.
+**Context:** in business applications many features are not in a link or a form: you open
+a record by pressing its row, you act from a button or a menu in the row, you fill in a
+form one step at a time.
 
-- **Righe:** di ogni elenco si premono al massimo due righe, in un punto senza
-  caselle, link o pulsanti. Le righe hanno al massimo metà delle interazioni
-  ammesse. Il nome dell'azione non contiene i dati del record. Se un clic scopre
-  nuove pagine, si visitano quelle e le loro righe prima degli altri pulsanti: un
-  menu lungo non deve consumare tutte le interazioni.
-- **Comandi sul record:** un pulsante ripetuto in ogni riga conta una volta. Se
-  apre un menu se ne provano le voci, per un solo livello. Quelli il cui nome
-  indica un effetto, come «Elimina», non si premono mai senza approvazione.
-- **Moduli a passaggi:** si compilano con valori finti e ci si ferma prima del
-  pulsante che invia. Se un passaggio deve scrivere sul server, ci si ferma lì e
-  la discovery lo segnala. L'invio è una sola azione, con i campi di tutti i
-  passaggi: si approva con valori scelti dalla persona. Prima dell'ultimo
-  pulsante le scritture restano bloccate anche allora, e se il modulo è cambiato
-  non si invia nulla.
-- **Letture `POST` nate da una riga:** compaiono nell'elenco dell'ADR-019,
-  indicando che sono partite da una riga. Quelle nate da altri pulsanti no.
+**Decision:** Replilab tries them with writes always blocked.
 
-**Rischi accettati:** i valori finti possono finire in richieste `GET`, per
-esempio un controllo di validità. Un `GET` che modifica dati non è riconoscibile.
+- **Rows:** at most two rows of each list are pressed, at a point without checkboxes,
+  links or buttons. Rows get at most half of the allowed interactions. The name of the
+  action does not contain the record's data. If a click discovers new pages, those and
+  their rows are visited before the other buttons: a long menu must not use up all the
+  interactions.
+- **Commands on the record:** a button repeated in every row counts once. If it opens a
+  menu, its items are tried, one level deep only. Those whose name suggests an effect,
+  such as "Delete", are never pressed without approval.
+- **Multi-step forms:** they are filled in with made-up values, stopping before the
+  button that submits. If a step has to write to the server, Replilab stops there and the
+  discovery reports it. The submission is a single action, with the fields of all steps:
+  it is approved with values chosen by the person. Before the last button, writes stay
+  blocked even then, and if the form has changed nothing is sent.
+- **`POST` reads started by a row:** they appear in the ADR-019 list, marked as started
+  by a row. Those started by other buttons do not.
 
-**Limiti:** si percorrono al massimo due moduli per pagina e otto passaggi, solo
-se il pulsante ha un nome come «Avanti», «Continua» o «Next». Si segue un solo
-percorso: i passaggi che dipendono da una scelta diversa non si vedono. I campi
-costruiti in JavaScript e i file si descrivono, ma non si compilano.
+**Accepted risks:** the made-up values may end up in `GET` requests, for example a
+validity check. A `GET` that changes data cannot be recognised.
 
-**Verifica:** `test_records.py`.
+**Limits:** at most two forms per page and eight steps are walked, only if the button has
+a name such as "Avanti", "Continua" or "Next". A single path is followed: steps that
+depend on a different choice are not seen. Fields built in JavaScript and files are
+described, but not filled in.
+
+**Verification:** `test_records.py`.

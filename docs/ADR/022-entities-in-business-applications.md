@@ -1,66 +1,69 @@
-# ADR-022: entità e riferimenti nei gestionali
+# ADR-022: entities and references in business applications
 
-**Stato:** accettato (2026-12-30), esteso a Dolibarr ed ERPNext (2026-12-31)
+**English** · [Italiano](../it/ADR/022-entities-in-business-applications.md)
 
-**Contesto:** un gestionale mostra molte informazioni insieme: un ordine contiene
-il cliente, le righe, i prodotti, le etichette. Replilab ricavava un'entità sola
-per risposta e riconosceva un riferimento solo da nomi come `customer_id`. In
-Odoo trovava una delle quattro entità attese, benché l'applicazione inviasse da
-sé la descrizione completa dei propri modelli.
+**Status:** accepted (2026-12-30), extended to Dolibarr and ERPNext (2026-12-31)
 
-**Decisione:** le fonti sono quattro, tutte già presenti in ciò che si osserva.
-Non si esegue nessuna richiesta in più.
+**Context:** a business application shows a lot of information at once: an order contains
+the customer, the lines, the products, the tags. Replilab derived a single entity per
+response and recognised a reference only from names such as `customer_id`. In Odoo it
+found one of the four expected entities, although the application itself sent the full
+description of its own models.
 
-- **Modelli descritti dall'applicazione:** se una risposta elenca dei campi con
-  nome e tipo, si conservano nome, etichetta, tipo, obbligatorietà, valori
-  ammessi e modello a cui rimandano. Si riconoscono due forme, la mappa di campi
-  e l'elenco di campi, senza regole per un prodotto specifico. Si leggono dal
-  corpo intero, perché i campioni oscurati ne tengono solo una parte.
-- **Record dentro altri record:** oggetti con un identificativo, elenchi di
-  oggetti e coppie `[7, "Azzurra"]` sono riferimenti, fino a quattro livelli. Il
-  nome dell'entità viene dalla dichiarazione, se c'è; altrimenti da un'entità con
-  gli stessi campi, se è una sola; altrimenti dal nome del campo.
-- **Più elenchi nella stessa risposta:** ognuno è un'entità.
-- **Pagine generate dal server:** le colonne di una tabella e le etichette di una
-  scheda sono campi; se le celle portano a un'altra scheda, sono riferimenti. Si
-  conservano etichette e forma del collegamento, mai i valori.
+**Decision:** there are four sources, all already present in what is observed. No extra
+request is made.
 
-**Quale record mostra una pagina o una risposta:**
+- **Models described by the application:** if a response lists fields with name and type,
+  Replilab keeps name, label, type, whether they are required, allowed values and the
+  model they point to. Two shapes are recognised, the map of fields and the list of
+  fields, with no rules for a specific product. They are read from the full body, because
+  the redacted samples keep only part of it.
+- **Records inside other records:** objects with an identifier, lists of objects and
+  pairs such as `[7, "Azzurra"]` are references, up to four levels deep. The entity's name
+  comes from the declaration, if there is one; otherwise from an entity with the same
+  fields, if there is only one; otherwise from the field's name.
+- **Several lists in the same response:** each one is an entity.
+- **Server-rendered pages:** the columns of a table and the labels of a detail page are
+  fields; if the cells lead to another detail page, they are references. Labels and the
+  shape of the link are kept, never the values.
 
-- **Parametro nell'indirizzo:** `/orders/card.php?id=3` è la scheda di un ordine,
-  come `/orders/3`. Contano `id`, `uuid`, `pk`, `rowid` e `record`; nomi come
-  `socid` solo se lo script si chiama `card`, `view`, `detail` o simili, perché in
-  un elenco sono filtri. Il nome dell'entità viene dalla cartella.
-- **Linguette:** in una cartella che ha una scheda, `/orders/note.php?id=3` parla
-  dello stesso ordine. I campi di ricerca di un elenco non sono campi del record.
-- **Codici e nomi nel percorso:** `SAL-ORD-2026-00005`, `SKU004` e i nomi con
-  spazi, come `/customer/Ditta%20Rossi`, valgono come un numero.
-- **Record che dichiarano il proprio tipo:** con `doctype` o `__typename` il tipo è
-  quello, e `name` li identifica se manca `id`. Senza tipo, `name` non basta.
-- **Colonne separate dai valori:** `{"keys": [...], "values": [[...]]}` torna un
-  elenco di record; il modello è quello chiesto dalla richiesta.
+**Which record a page or a response shows:**
 
-Un link che porta con sé un token anti-falsificazione (`token`, `_csrf`,
-`_wpnonce`…) dichiara di modificare dati: non si apre.
+- **Parameter in the address:** `/orders/card.php?id=3` is the detail page of an order,
+  like `/orders/3`. `id`, `uuid`, `pk`, `rowid` and `record` count; names such as `socid`
+  only if the script is called `card`, `view`, `detail` or similar, because in a list they
+  are filters. The entity's name comes from the folder.
+- **Tabs:** in a folder that has a detail page, `/orders/note.php?id=3` is about the same
+  order. The search fields of a list are not fields of the record.
+- **Codes and names in the path:** `SAL-ORD-2026-00005`, `SKU004` and names with spaces,
+  such as `/customer/Ditta%20Rossi`, count as a number does.
+- **Records that declare their own type:** with `doctype` or `__typename` that is the
+  type, and `name` identifies them if `id` is missing. Without a type, `name` is not
+  enough.
+- **Columns separate from values:** `{"keys": [...], "values": [[...]]}` becomes a list of
+  records again; the model is the one asked for by the request.
 
-Se una scheda ha caricato proprio il record indicato dal suo indirizzo, l'entità è
-quella dell'API: `/sales/7` non ne aggiunge una seconda di nome diverso.
+A link that carries an anti-forgery token (`token`, `_csrf`, `_wpnonce`…) declares that
+it changes data: it is not opened.
 
-**Che cosa è osservato e che cosa no:** un campo è osservato solo se compare in un
-record. Campi, stati e legami soltanto dichiarati restano dedotti, e la relazione
-dice se viene da una dichiarazione. Un modello mai visto e soltanto nominato non
-diventa un'entità: il campo ne riporta il nome in `references`.
+If a detail page has loaded the very record indicated by its address, the entity is the
+API's: `/sales/7` does not add a second one with a different name.
 
-**Conseguenze:** gli stati dichiarati compaiono nel ciclo di vita anche se nessun
-record li ha. Il diagramma mostra al massimo 30 campi per entità, tralasciando
-quelli solo dichiarati; il modello e lo schema proposto li hanno tutti. Le
-analisi già fatte non cambiano finché non si ripete la discovery.
+**What is observed and what is not:** a field is observed only if it appears in a record.
+Fields, states and links that are only declared stay inferred, and the relation says
+whether it comes from a declaration. A model never seen and only mentioned does not
+become an entity: the field carries its name in `references`.
 
-**Limiti:** le descrizioni GraphQL, OData e OpenAPI non si leggono. Un
-identificativo con un altro nome non si riconosce, salvo `name` nei record che
-dichiarano il proprio tipo. Se il record ha come indirizzo una parola
-sola, come `/customer/Azzurra`, ogni scheda resta una pagina a sé. Due schede dello stesso
-record in cartelle diverse danno due entità: in Dolibarr `Comm` è `Societe`.
+**Consequences:** declared states appear in the life cycle even if no record has them.
+The diagram shows at most 30 fields per entity, leaving out those only declared; the model
+and the proposed schema have them all. Analyses already done do not change until the
+discovery is repeated.
 
-**Verifica:** `test_entities.py`, `test_business_pages.py`, `test_data_helpers.py`,
+**Limits:** GraphQL, OData and OpenAPI descriptions are not read. An identifier with
+another name is not recognised, except for `name` in records that declare their own type.
+If a record's address is a single word, such as `/customer/Azzurra`, each detail page
+stays a page of its own. Two detail pages of the same record in different folders give two
+entities: in Dolibarr, `Comm` is `Societe`.
+
+**Verification:** `test_entities.py`, `test_business_pages.py`, `test_data_helpers.py`,
 `test_network_recorder.py`.

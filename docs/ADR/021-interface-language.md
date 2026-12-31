@@ -1,34 +1,40 @@
-# ADR-021: interfaccia in italiano e in inglese
+# ADR-021: interface in Italian and English
 
-**Stato:** accettato (2026-12-30)
+**English** · [Italiano](../it/ADR/021-interface-language.md)
 
-**Contesto:** il progetto è pubblico e il sito si rivolge anche a chi parla
-inglese, ma l'app era solo in italiano. Molti testi nascono nel backend e sono
-già salvati nel database: lacune, nomi e descrizioni degli elementi, errori.
+**Status:** accepted (2026-12-30)
 
-**Decisione:**
+**Context:** the project is public and the website also addresses English speakers, but
+the app was only in Italian. Many texts originate in the backend and are already saved in
+the database: gaps, names and descriptions of elements, errors.
 
-- **Dati salvati in italiano, traduzione in uscita.** Risposte dell'API, errori
-  ed esportazioni passano dal catalogo `app/core/i18n_en.py`. La lingua si cambia
-  subito, senza ripetere le analisi e senza migrazioni. Il worker scrive sempre in
-  italiano.
-- **Scelta in un cookie**, `replilab_lang`: vale anche per i file scaricati con un
-  link. Lo scrive l'interfaccia; la prima volta decide la lingua del browser. Chi
-  usa l'API senza cookie riceve l'italiano, come prima.
-- **Interfaccia:** la chiave di ogni testo è l'italiano (`i18n-en.ts`); un testo
-  senza traduzione non supera il controllo dei tipi.
-- **I contenuti del sito analizzato non si traducono.** Titoli ed etichette sono
-  osservazioni. Si traducono solo i nomi composti da Replilab, come «Dettaglio di
-  orders».
-- **Revisioni:** confermare un elemento letto in inglese non salva la traduzione
-  al posto dell'originale. I testi scritti dalla persona restano nella sua lingua.
-- **Blueprint:** è nella lingua di chi lo genera e non cambia dopo.
+**Decision:**
 
-**Alternative scartate:** una libreria di traduzione, superflua per due lingue;
-salvare i testi in due lingue, che avrebbe richiesto di rianalizzare i progetti.
+- **Data saved in Italian, translated on output.** API responses, errors and exports go
+  through the `app/core/i18n_en.py` catalogue. The language changes immediately, without
+  repeating analyses and without migrations. The worker always writes in Italian.
+- **The choice is in a cookie**, `replilab_lang`: it also applies to files downloaded
+  through a link. The interface writes it; the first time, the browser's language
+  decides. Whoever uses the API without the cookie gets Italian, as before.
+- **Interface:** the key of every text is the Italian one (`i18n-en.ts`); a text without
+  a translation does not pass the type check.
+- **The analysed site's contents are not translated.** Titles and labels are
+  observations. Only names composed by Replilab are translated, such as "Details of
+  orders".
+- **Reviews:** confirming an element read in English does not save the translation in
+  place of the original. Texts written by the person stay in their language.
+- **Blueprint:** it is in the language of whoever generates it and does not change
+  afterwards.
+- **Documentation (2026-12-31):** the main version is in English. The Italian one is in
+  `docs/it/` and in the `.it.md` files, and each page links to the other. A change goes
+  into both.
 
-**Limiti:** le proposte dei modelli linguistici, i log e la documentazione restano
-in italiano. Un titolo del sito identico a un nome composto da Replilab, come
-«Ricerca in …», verrebbe tradotto. I messaggi tecnici del browser sono in inglese.
+**Rejected alternatives:** a translation library, unnecessary for two languages; saving
+texts in two languages, which would have required analysing the projects again.
 
-**Verifica:** `test_i18n.py`, `test_blueprint.py`, `language.test.tsx`.
+**Limits:** suggestions from language models and logs stay in Italian. A title of the
+site identical to a name composed by Replilab, such as «Ricerca in …» ("Search in …"),
+would be translated. The browser's technical messages are in English. Nothing checks
+automatically that the two versions of the documentation say the same things.
+
+**Verification:** `test_i18n.py`, `test_blueprint.py`, `language.test.tsx`.

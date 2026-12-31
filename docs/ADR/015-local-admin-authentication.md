@@ -1,35 +1,35 @@
-# ADR-015: autenticazione con amministratore locale
+# ADR-015: authentication with a local administrator
 
-**Stato:** accettato (2026-12-28)
+**English** · [Italiano](../it/ADR/015-local-admin-authentication.md)
 
-**Contesto:** la piattaforma gestisce credenziali del target, approvazioni di
-scrittura ed evidenze potenzialmente riservate. L'uso previsto è locale, ma un
-endpoint senza accesso renderebbe eccessivamente fragile anche questa modalità.
+**Status:** accepted (2026-12-28)
 
-**Decisione:** esiste un solo amministratore locale. Il nome arriva da
-`REPLILAB_ADMIN_USERNAME` e la password iniziale da `REPLILAB_ADMIN_PASSWORD`,
-senza valore di default: se la password è assente o troppo corta il login non è
-disponibile. La password è conservata solo come hash PBKDF2-HMAC-SHA256.
-Cambiandola nella configurazione si ruota l'hash e si revocano le sessioni
-precedenti. Se la configurazione è assente, troppo corta o usa un altro nome,
-le sessioni esistenti non sono accettate. La password è passata solo al servizio
-API, non al worker che elabora contenuto non attendibile.
+**Context:** the platform handles target credentials, write approvals and potentially
+confidential evidence. It is meant for local use, but an endpoint without access control
+would make even this mode too fragile.
 
-Il browser riceve un cookie di sessione `HttpOnly` e `SameSite=strict`; nel
-database resta solo l'impronta SHA-256 del token. Le richieste di modifica
-richiedono anche un token CSRF derivato dalla sessione e non salvato nel
-database. Le rotte di salute restano pubbliche; progetti, discovery, modello,
-evidenze, blueprint e confronti richiedono la sessione.
+**Decision:** there is a single local administrator. The name comes from
+`REPLILAB_ADMIN_USERNAME` and the initial password from `REPLILAB_ADMIN_PASSWORD`, with
+no default value: if the password is missing or too short, login is unavailable. The
+password is stored only as a PBKDF2-HMAC-SHA256 hash. Changing it in the configuration
+rotates the hash and revokes previous sessions. If the configuration is missing, too
+short or uses another name, existing sessions are not accepted. The password is passed
+only to the API service, not to the worker that processes untrusted content.
 
-Sono ammessi 5 tentativi falliti al minuto, contati in memoria dell'unico
-processo API. Chi raggiunge la porta locale può quindi ritardare l'accesso
-dell'amministratore, ma non indovinare la password a forza di tentativi.
+The browser receives an `HttpOnly`, `SameSite=strict` session cookie; the database keeps
+only the SHA-256 digest of the token. Requests that change something also require a CSRF
+token derived from the session and not stored in the database. Health routes stay public;
+projects, discoveries, model, evidence, blueprints and comparisons require the session.
 
-**Conseguenze:** non ci sono ancora ruoli, gestione multiutente, inviti o
-recupero password. La piattaforma resta pensata per un solo computer e non per
-un'esposizione remota. Il login non tenta di aggirare MFA o CAPTCHA del target:
-questa autenticazione riguarda soltanto Replilab.
+Five failed attempts per minute are allowed, counted in the memory of the single API
+process. Whoever reaches the local port can therefore delay the administrator's access,
+but not guess the password by brute force.
 
-**Verifica:** `test_auth.py` copre login, cookie, protezione delle rotte, CSRF,
-logout, rotazione della password e migrazione. I test del frontend coprono
-accesso negato, login, logout e uso della dashboard senza ricaricare la pagina.
+**Consequences:** there are no roles, multi-user management, invitations or password
+recovery yet. The platform is still meant for a single computer and not for remote
+exposure. The login does not try to bypass the target's MFA or CAPTCHA: this
+authentication concerns Replilab only.
+
+**Verification:** `test_auth.py` covers login, cookies, route protection, CSRF, logout,
+password rotation and migration. The frontend tests cover denied access, login, logout
+and use of the dashboard without reloading the page.

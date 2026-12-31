@@ -1,375 +1,365 @@
-# Validazione su applicazioni reali
+# Validation on real applications
 
-Questa validazione misura Replilab fuori dalla fixture sintetica senza violare
-il vincolo della specifica: **non si analizzano siti pubblici instabili né
-applicazioni di terzi senza autorizzazione**. I bersagli devono essere locali,
-resettabili e contenere dati sintetici.
+**English** · [Italiano](it/VALIDATION_REAL_APPLICATIONS.md)
 
-## Livelli
+This validation measures Replilab outside the synthetic fixture without breaking the
+specification's constraint: **no unstable public sites and no third-party applications
+are analysed without authorisation**. Targets must be local, resettable and contain
+synthetic data.
 
-1. **Fixture controllata**: `fixtures/demo-app`, usata da `scripts/check.py` e
-   dalla CI. Resta il test deterministico principale.
-2. **Applicazioni open-source self-hosted**: applicazioni reali avviate in
-   Docker sulla rete interna del progetto. Sono il primo benchmark esterno.
-3. **Staging del committente**: solo con autorizzazione esplicita, dati
-   sintetici o anonimizzati e possibilità di ripristinare l'ambiente.
+## Levels
 
-I risultati dei livelli 2 e 3 non sostituiscono la CI: servono a scoprire gap
-di copertura, euristiche errate e problemi di scala.
+1. **Controlled fixture**: `fixtures/demo-app`, used by `scripts/check.py` and CI. It
+   remains the main deterministic test.
+2. **Self-hosted open-source applications**: real applications started in Docker on the
+   project's internal network. They are the first external benchmark.
+3. **A client's staging environment**: only with explicit authorisation, synthetic or
+   anonymised data and the ability to restore the environment.
 
-## Primo bersaglio: OWASP Juice Shop
+Results from levels 2 and 3 do not replace CI: they serve to discover coverage gaps,
+wrong heuristics and scale problems.
 
-`validation/compose.juice-shop.yaml` avvia OWASP Juice Shop 17.2.0 con digest
-bloccato. È una SPA reale con login, REST API, catalogo, carrello e aree che
-cambiano dopo l'autenticazione. Essendo self-hosted e progettata per esercizi
-locali, è lecito analizzarla e resettarla.
+## First target: OWASP Juice Shop
+
+`validation/compose.juice-shop.yaml` starts OWASP Juice Shop 17.2.0 with a pinned digest.
+It is a real SPA with login, REST API, catalogue, basket and areas that change after
+authentication. Being self-hosted and designed for local exercises, it may legitimately
+be analysed and reset.
 
 ```bash
 python scripts/validate_realworld.py --target juice-shop
 ```
 
-Opzioni:
+Options:
 
-- `--strict`: fallisce se anche le soglie di qualità non sono raggiunte;
-- `--keep-stack`: lascia attivo lo stack isolato per ispezioni;
-- `--project-name`, `--api-port`, `--target-port`: cambiano progetto e porte,
-  così anche due validazioni locali possono restare separate;
-- `--api-base`: indirizzo dell'API Replilab, utile solo per configurazioni non standard.
+- `--strict`: also fails if the quality thresholds are not reached;
+- `--keep-stack`: leaves the isolated stack running for inspection;
+- `--project-name`, `--api-port`, `--target-port`: change project and ports, so two local
+  validations can also stay separate;
+- `--api-base`: address of the Replilab API, useful only for non-standard configurations.
 
-Lo script usa il progetto Compose separato `replilab-validation`: database,
-volumi, rete e segreti sono distinti dallo stack principale e l'API è esposta
-per default su `127.0.0.1:18000`, quindi una validazione non interrompe backend
-o worker già in uso. In assenza di `--keep-stack` i container isolati vengono
-fermati alla fine; volumi e report restano disponibili per ispezione.
+The script uses the separate Compose project `replilab-validation`: database, volumes,
+network and secrets are distinct from the main stack and the API is exposed by default on
+`127.0.0.1:18000`, so a validation does not interrupt a backend or worker already in use.
+Without `--keep-stack` the isolated containers are stopped at the end; volumes and reports
+stay available for inspection.
 
-Lo script:
+The script:
 
-1. avvia Juice Shop in un container nuovo sulla rete `target` del progetto isolato;
-2. autorizza solo l'origine esatta `http://juice-shop:3000` in quel progetto,
-   senza modificare `.env` né ereditare altre eccezioni private locali;
-3. registra un utente sintetico con password casuale;
-4. accede all'API isolata di Replilab; se manca una password amministratore
-   persistente, ne usa una temporanea mantenuta solo in memoria;
-5. crea un progetto, autorizza il target ed esegue una discovery limitata;
-6. risponde alla richiesta di login con le credenziali sintetiche;
-7. raccoglie pagine, azioni, evidenze, finding, coverage e Blueprint;
-8. produce `validation/reports/<target>-<data>.json`.
+1. starts Juice Shop in a new container on the `target` network of the isolated project;
+2. authorises only the exact origin `http://juice-shop:3000` in that project, without
+   changing `.env` or inheriting other local private exceptions;
+3. registers a synthetic user with a random password;
+4. signs in to the isolated Replilab API; if there is no persistent administrator
+   password, it uses a temporary one kept only in memory;
+5. creates a project, authorises the target and runs a limited discovery;
+6. answers the login request with the synthetic credentials;
+7. collects pages, actions, evidence, findings, coverage and Blueprint;
+8. produces `validation/reports/<target>-<date>.json`.
 
-Le password generate non vengono scritte nel report né nel repository. Il report
-non contiene il contenuto grezzo delle evidenze, ma identificativi, conteggi,
-modelli osservati, gap e risultati delle metriche.
+Generated passwords are written neither to the report nor to the repository. The report
+does not contain the raw content of the evidence, but identifiers, counts, observed
+templates, gaps and metric results.
 
-Le parti pure dello scorecard hanno test rapidi:
+The pure parts of the scorecard have quick tests:
 
 ```bash
 python scripts/test_validate_realworld.py
 ```
 
-## Ground truth e scorecard
+## Ground truth and scorecard
 
-`validation/targets/juice-shop.json` distingue aspettative **core** ed
-**extended**. Il nucleo deve funzionare per considerare la prova significativa;
-la parte estesa misura quanto la piattaforma copre un'applicazione reale senza
-trasformare ogni lacuna nota in un fallimento infrastrutturale.
+`validation/targets/juice-shop.json` separates **core** and **extended** expectations. The
+core must work for the test to be considered meaningful; the extended part measures how
+much of a real application the platform covers, without turning every known gap into an
+infrastructure failure.
 
-Metriche attuali:
+Current metrics:
 
-- recall dei modelli di pagina attesi;
-- recall degli endpoint API attesi;
-- recall delle entità attese;
-- copertura delle evidenze nei finding osservati o dedotti; le ipotesi dichiarate,
-  come un permesso mai visto con un ruolo, sono contate a parte;
-- stato finale della discovery e gap dichiarati;
-- validità del Blueprint;
-- assenza della password, dell'email sintetica e dei segreti di sessione nei
-  dati esposti dall'API.
+- recall of the expected page templates;
+- recall of the expected API endpoints;
+- recall of the expected entities;
+- evidence coverage in observed or inferred findings; declared hypotheses, such as a
+  permission never seen with a role, are counted separately;
+- final state of the discovery and declared gaps;
+- validity of the Blueprint;
+- absence of the password, the synthetic email and session secrets from the data exposed
+  by the API.
 
-La precisione non è calcolata in questa prima versione: l'inventario è
-intenzionalmente parziale e pagine o endpoint extra non sono necessariamente
-errori. L'elenco degli extra resta nel report e va classificato a mano quando si
-costruisce una ground truth più completa.
+Precision is not computed in this first version: the inventory is deliberately partial,
+and extra pages or endpoints are not necessarily errors. The list of extras stays in the
+report and must be classified by hand when a more complete ground truth is built.
 
-## Esito e uso corretto
+## Outcome and correct use
 
-L'uscita è zero se la validazione è operativamente riuscita: discovery conclusa,
-pagine ed evidenze acquisite, Blueprint valido e segreti assenti. I richiami di
-qualità sotto soglia sono sempre mostrati, ma fanno fallire il comando solo con
-`--strict`. Questa distinzione evita di scambiare un gap reale del prodotto per
-un'infrastruttura rotta; quando le soglie saranno stabili, `--strict` potrà
-diventare un job periodico.
+The exit code is zero if the validation succeeded operationally: discovery completed,
+pages and evidence acquired, valid Blueprint and no secrets. Quality results below the
+threshold are always shown, but make the command fail only with `--strict`. This
+distinction avoids mistaking a real gap in the product for broken infrastructure; when the
+thresholds are stable, `--strict` can become a periodic job.
 
-Un risultato con recall bassa non è automaticamente un fallimento da nascondere:
-va trasformato in limiti documentati o in task di miglioramento. In particolare
-vanno separati:
+A result with low recall is not automatically a failure to hide: it must be turned into
+documented limits or improvement tasks. In particular, these must be kept apart:
 
-- limiti del crawler o delle interazioni;
-- euristiche errate di analisi funzionale, API o semantica;
-- comportamenti del target non osservabili black-box;
-- lacune della ground truth.
+- limits of the crawler or of the interactions;
+- wrong heuristics in the functional, API or semantic analysis;
+- behaviour of the target that cannot be observed as a black box;
+- gaps in the ground truth.
 
-## Primo risultato misurato
+## First measured result
 
-Il primo run su Juice Shop è terminato come `completed_with_gaps`, quindi la
-validazione è operativamente riuscita ma non ancora completa qualitativamente:
+The first run on Juice Shop ended as `completed_with_gaps`, so the validation succeeded
+operationally but was not yet complete in quality:
 
-- 8 pagine, 17 azioni, 153 evidenze, 76 finding, 13 endpoint e 6 entità;
-- recall core: pagine 1.0 e API 1.0;
-- recall extended: pagine 0.5, API 0.667, entità 0.25;
-- copertura delle evidenze 1.0, Blueprint valido, scan dei segreti passato.
+- 8 pages, 17 actions, 153 pieces of evidence, 76 findings, 13 endpoints and 6 entities;
+- core recall: pages 1.0 and APIs 1.0;
+- extended recall: pages 0.5, APIs 0.667, entities 0.25;
+- evidence coverage 1.0, valid Blueprint, secret scan passed.
 
-Le attese estese iniziali includevano anche `POST /api/Users/`; quella chiamata
-è stata poi spostata in `deferred_expectations`, perché la registrazione usata
-dallo script è provisioning esterno e la validazione resta non distruttiva. A
-parità di osservazioni il recall API extended corretto è quindi 0.8.
+The initial extended expectations also included `POST /api/Users/`; that call was later
+moved to `deferred_expectations`, because the registration used by the script is external
+provisioning and the validation stays non-destructive. With the same observations, the
+corrected extended API recall is therefore 0.8.
 
-I gap principali emersi sono: login reattivo/a più passaggi non ancora coperto
-in modo affidabile, contenuti WebSocket non osservati per scelta di sicurezza,
-dipendenza esterna `cdnjs.cloudflare.com` non autorizzata, limite di 10
-interazioni raggiunto, una pagina non acquisita e 7 possibili azioni non
-eseguite. Inoltre l'endpoint `/rest/products/search` veniva classificato come
-entità `Search` invece che come catalogo `Product`: questa euristica è stata
-corretta considerando `search`, `find`, `query` e `filter` come operazioni sulla
-risorsa indicata dal segmento precedente del percorso.
+The main gaps that emerged were: reactive or multi-step login not yet reliably covered,
+WebSocket content not observed by security choice, the unauthorised external dependency
+`cdnjs.cloudflare.com`, the limit of 10 interactions reached, one page not acquired and 7
+possible actions not run. In addition, the endpoint `/rest/products/search` was classified
+as a `Search` entity instead of as the `Product` catalogue: this heuristic was corrected by
+treating `search`, `find`, `query` and `filter` as operations on the resource named by the
+previous path segment.
 
-Il run ha anche esposto e fatto correggere due problemi reali della piattaforma:
-un `TypeError` nell'analisi dei workflow causato da valori JSON annidati e
-l'importazione accidentale di Playwright nell'immagine API. Tutti questi casi
-sono ora coperti da regression test.
+The run also exposed two real problems in the platform, since fixed: a `TypeError` in the
+workflow analysis caused by nested JSON values, and the accidental import of Playwright in
+the API image. All these cases are now covered by regression tests.
 
-## Secondo risultato misurato
+## Second measured result
 
-Con login, finestre e moduli senza `<form>` supportati, il run del 28 dicembre 2026
-ha dato:
+With login, windows and forms without `<form>` supported, the run of 28 December 2026 gave:
 
-- 12 pagine, 26 azioni, 335 evidenze, 173 finding (43 ipotesi), 17 endpoint, 7 entità;
-- recall core 1.0; recall extended: pagine 0.667, API 1.0, entità 0.5;
-- 7 pulsanti premuti con successo, contro nessuno nel primo run;
-- ogni finding osservato o dedotto ha un'evidenza; Blueprint valido, scan dei
-  segreti passato.
+- 12 pages, 26 actions, 335 pieces of evidence, 173 findings (43 hypotheses), 17
+  endpoints, 7 entities;
+- core recall 1.0; extended recall: pages 0.667, APIs 1.0, entities 0.5;
+- 7 buttons pressed successfully, against none in the first run;
+- every observed or inferred finding has evidence; valid Blueprint, secret scan passed.
 
-Il login non partiva per due motivi: la pagina non usa `<form>`, e Socket.IO,
-bloccato a metà, occupava tutte le connessioni del browser (ADR-014).
+The login did not start for two reasons: the page does not use `<form>`, and Socket.IO,
+only half blocked, took up all the browser's connections (ADR-014).
 
-## Terzo risultato misurato
+## Third measured result
 
-Lo stesso giorno, rivedendo le pagine pubbliche dopo l'accesso:
+The same day, visiting the public pages again after login:
 
-- 13 modelli di pagina (19 versioni, tra visitatore e cliente), 17 endpoint, 9 entità,
-  498 evidenze, 171 finding (20 ipotesi);
-- recall core 1.0; recall extended: pagine 0.833, API 1.0, entità 1.0;
-- 9 pulsanti premuti su 10; il decimo, «Add to Basket», è bloccato perché scrive;
-- nessuna soglia mancata, Blueprint valido, scan dei segreti passato.
+- 13 page templates (19 versions, between visitor and customer), 17 endpoints, 9 entities,
+  498 pieces of evidence, 171 findings (20 hypotheses);
+- core recall 1.0; extended recall: pages 0.833, APIs 1.0, entities 1.0;
+- 9 buttons pressed out of 10; the tenth, "Add to Basket", is blocked because it writes;
+- no threshold missed, valid Blueprint, secret scan passed.
 
-Il run ha fatto correggere tre difetti generali: i comandi visibili solo dopo
-l'accesso non venivano provati; l'email dell'utente restava nei titoli e nelle
-etichette; gli oggetti incartati (`{"data": {...}}`) non diventavano entità.
+The run led to fixing three general defects: commands visible only after login were not
+tried; the user's email was left in titles and labels; wrapped objects
+(`{"data": {...}}`) did not become entities.
 
-Restano aperti:
+Still open:
 
-- `/#/score-board` non è collegata da nessuna pagina: è nascosta di proposito;
-- gli screenshot non vengono oscurati e possono mostrare l'email dell'account;
-- i moduli che scrivono non sono stati provati, perché richiedono un'approvazione.
+- `/#/score-board` is not linked from any page: it is hidden on purpose;
+- screenshots are not redacted and may show the account's email;
+- forms that write were not tried, because they require an approval.
 
-## Secondo bersaglio: Gitea
+## Second target: Gitea
 
-`validation/compose.gitea.yaml` avvia Gitea 28.5.0 (variante senza root, digest
-bloccato): un'applicazione con pagine generate dal server, elenchi, ricerca,
-paginazione e moduli. I dati stanno in memoria e ogni avvio riparte da zero;
-aggiornamenti e risorse esterne sono disattivati.
+`validation/compose.gitea.yaml` starts Gitea 28.5.0 (rootless variant, pinned digest): an
+application with server-rendered pages, lists, search, pagination and forms. Its data is in
+memory and every start begins from scratch; updates and external resources are disabled.
 
 ```bash
 python scripts/validate_realworld.py --target gitea
 ```
 
-La preparazione è descritta in `validation/targets/gitea.json`: un comando crea un
-utente non amministratore, poi la sua API crea due archivi e sette segnalazioni. La
-password passa solo per l'ambiente del processo, mai nel comando.
+The setup is described in `validation/targets/gitea.json`: a command creates a
+non-administrator user, then Gitea's API creates two repositories and seven issues. The
+password passes only through the process environment, never in the command.
 
-Risultato del 28 dicembre 2026, con le attese scritte prima del primo run:
+Result of 28 December 2026, with expectations written before the first run:
 
-- 37 modelli di pagina (49 versioni), 214 evidenze, 549 finding (124 ipotesi);
-- recall core 1.0; recall extended: pagine 0.7, entità 0.5 (`Issue`);
-- nessuna soglia mancata, Blueprint valido, scan dei segreti passato.
+- 37 page templates (49 versions), 214 pieces of evidence, 549 findings (124 hypotheses);
+- core recall 1.0; extended recall: pages 0.7, entities 0.5 (`Issue`);
+- no threshold missed, valid Blueprint, secret scan passed.
 
-Nel primo run la documentazione Swagger consumava quasi tutto il limite di pagine; nel
-secondo il recall delle pagine era 0.4 e lo scan dei segreti falliva. I run hanno
-fatto correggere:
+In the first run the Swagger documentation used up almost the whole page limit; in the
+second the page recall was 0.4 and the secret scan failed. The runs led to fixing:
 
-- limite di pagine speso in documentazione, documenti, varianti dello stesso elenco
-  e pagine da visitatore, prima dell'accesso;
-- email lasciate negli indirizzi (`mailto:` e parametri di ricerca);
-- nessuna entità dedotta quando l'applicazione non usa API;
-- **worker fermo per sempre**: il segnale di vita aspettava una modifica non ancora
-  confermata dallo stesso processo (`test_run_locks.py`);
-- **una scrittura per visita non bloccata**, inviata alla chiusura della pagina
-  (ADR-014).
+- page limit spent on documentation, documents, variants of the same list and visitor
+  pages, before login;
+- emails left in addresses (`mailto:` and search parameters);
+- no entity inferred when the application does not use APIs;
+- **worker stopped forever**: the heartbeat was waiting for a change not yet committed by
+  the same process (`test_run_locks.py`);
+- **one unblocked write per visit**, sent when the page closed (ADR-014).
 
-Juice Shop, ripetuto dopo queste correzioni, dà gli stessi recall del terzo run.
+Juice Shop, repeated after these fixes, gives the same recalls as the third run.
 
-Restano aperti: le pagine `issues`, `labels` e `milestones` dell'archivio, oltre il
-limite di 40 pagine; l'entità `Repository`, che non ha un identificativo riconoscibile
-negli indirizzi; i moduli che scrivono, mai inviati.
+Still open: the repository's `issues`, `labels` and `milestones` pages, beyond the limit of
+40 pages; the `Repository` entity, which has no recognisable identifier in its addresses;
+forms that write, never submitted.
 
-## Terzo bersaglio: Odoo
+## Third target: Odoo
 
-`validation/compose.odoo.yaml` avvia Odoo Community 19.0 (digest bloccato) con
-contatti, CRM, vendite e i dati dimostrativi: un gestionale con molti moduli,
-costruito dal browser. Il suo database sta in memoria e solo Odoo lo raggiunge.
-L'immagine occupa circa 3,3 GB e il primo avvio richiede alcuni minuti.
+`validation/compose.odoo.yaml` starts Odoo Community 19.0 (pinned digest) with contacts,
+CRM, sales and the demo data: a business application with many modules, built by the
+browser. Its database is in memory and only Odoo can reach it. The image takes about 3.3 GB
+and the first start requires a few minutes.
 
 ```bash
 python scripts/validate_realworld.py --target odoo
 ```
 
-Odoo legge quasi tutto con richieste `POST`. Il bersaglio elenca quelle ammesse
-come letture (ADR-019); lo script le approva quando compaiono e ripete la
-discovery, al massimo cinque volte. `/web/action/run` e la messaggistica restano
-bloccate, perché possono scrivere.
+Odoo reads almost everything with `POST` requests. The target lists those allowed as reads
+(ADR-019); the script approves them when they appear and repeats the discovery, five times
+at most. `/web/action/run` and messaging stay blocked, because they can write.
 
-Risultato del 29 dicembre 2026:
+Result of 29 December 2026:
 
-| | senza approvazioni | con 6 letture approvate |
+| | without approvals | with 6 approved reads |
 | --- | --- | --- |
-| pagine attese | 0 su 8 | 4 su 8 |
-| API attese | 0 | 2 su 3 |
-| entità attese | 0 su 4 | 1 su 4 (`ResPartner`) |
+| expected pages | 0 of 8 | 4 of 8 |
+| expected APIs | 0 | 2 of 3 |
+| expected entities | 0 of 4 | 1 of 4 (`ResPartner`) |
 
-La prima colonna viene dal primo run, fallito subito dopo l'accesso; anche con
-l'accesso riuscito, senza approvazioni le pagine mostravano solo la cornice.
-Soglie raggiunte (0.5 per le pagine), Blueprint valido, scan dei segreti passato.
-Le attese sulle pagine sono quelle scritte prima del primo run. I nomi di API ed
-entità sono stati corretti dopo, perché non erano quelli usati da Odoo.
+The first column comes from the first run, which failed right after login; even with a
+successful login, without approvals the pages showed only their frame. Thresholds reached
+(0.5 for pages), valid Blueprint, secret scan passed. The page expectations are those
+written before the first run. The names of APIs and entities were corrected afterwards,
+because they were not the ones Odoo uses.
 
-I run hanno fatto correggere:
+The runs led to fixing:
 
-- run fallita quando la pagina dopo l'accesso era lenta, pur avendo il server
-  già risposto (`test_slow_submit.py`);
-- letture tramite `POST` impossibili da ammettere (ADR-019);
-- **scritture della pagina d'arrivo ammesse insieme all'accesso**: Odoo segnava
-  dei messaggi come letti (ADR-014);
-- entità dedotte dalle risposte JSON-RPC.
+- a failed run when the page after login was slow, although the server had already
+  responded (`test_slow_submit.py`);
+- reads through `POST` that could not be allowed (ADR-019);
+- **writes by the landing page allowed together with the login**: Odoo was marking
+  messages as read (ADR-014);
+- entities inferred from JSON-RPC responses.
 
-Lo stesso giorno, imparando ad aprire le righe degli elenchi (ADR-020), le pagine
-attese trovate salgono a 5 su 8: si raggiunge la scheda di un contatto,
-`/odoo/contacts/{id}`. API ed entità non cambiano. Il run ha fatto correggere:
+The same day, after learning to open the rows of lists (ADR-020), the expected pages found
+rise to 5 of 8: a contact's detail page, `/odoo/contacts/{id}`, is reached. APIs and
+entities do not change. The run led to fixing:
 
-- righe riconosciute ma mai aperte, perché il menu consumava tutte le interazioni;
-- pagina letta prima che il clic facesse partire la navigazione (`test_records.py`).
+- rows recognised but never opened, because the menu used up all the interactions;
+- a page read before the click had started the navigation (`test_records.py`).
 
-Gitea e Juice Shop, ripetuti, danno gli stessi recall di prima.
+Gitea and Juice Shop, repeated, give the same recalls as before.
 
-Il 30 dicembre 2026, leggendo i modelli descritti da Odoo e i record annidati
-(ADR-022), i risultati diventano:
+On 30 December 2026, reading the models described by Odoo and the nested records
+(ADR-022), the results become:
 
-| | 29 dicembre | 30 dicembre |
+| | 29 December | 30 December |
 | --- | --- | --- |
-| pagine attese | 5 su 8 | 6 su 8 |
-| API attese | 2 su 3 | 2 su 3 |
-| entità attese | 1 su 4 | 3 su 4 |
-| entità trovate | 3 | 24 |
-| riferimenti tra entità | non contati | 59, di cui 58 dichiarati da Odoo |
+| expected pages | 5 of 8 | 6 of 8 |
+| expected APIs | 2 of 3 | 2 of 3 |
+| expected entities | 1 of 4 | 3 of 4 |
+| entities found | 3 | 24 |
+| references between entities | not counted | 59, of which 58 declared by Odoo |
 
-Due condizioni della prova sono cambiate: all'utente sono assegnati cinque ordini
-dimostrativi, perché la vista iniziale mostra solo i propri, e i giri di
-approvazione passano da 4 a 6. La scheda dell'ordine si raggiunge per questo. Il
-run finale contava 26 entità: due erano doppioni ricavati dall'indirizzo delle
-schede. Corretto il difetto, i numeri della tabella vengono dalla nuova analisi
-degli stessi dati.
+Two test conditions changed: five demo orders are assigned to the user, because the initial
+view shows only one's own, and the approval rounds go from 4 to 6. This is why the order's
+detail page is reached. The final run counted 26 entities: two were duplicates derived from
+the address of the detail pages. After fixing the defect, the numbers in the table come from
+a new analysis of the same data.
 
-Gitea e Juice Shop, ripetuti, non perdono nulla di ciò che trovavano prima.
+Gitea and Juice Shop, repeated, lose nothing of what they found before.
 
-Resta aperto il CRM, che dipende da `/web/action/run`: può scrivere, quindi non
-viene approvata.
+The CRM is still open: it depends on `/web/action/run`, which can write and is therefore
+not approved.
 
-## Quarto bersaglio: Dolibarr
+## Fourth target: Dolibarr
 
-`validation/compose.dolibarr.yaml` avvia Dolibarr 22.0.5 (digest bloccato) con
-clienti, prodotti, preventivi, ordini e fatture: un gestionale con pagine generate
-dal server, dove `card.php?id=3` apre un record. I dati sono sintetici, creati da
-`validation/seeds/dolibarr.php`; il database sta in memoria.
+`validation/compose.dolibarr.yaml` starts Dolibarr 22.0.5 (pinned digest) with customers,
+products, quotes, orders and invoices: a business application with server-rendered pages,
+where `card.php?id=3` opens a record. The data is synthetic, created by
+`validation/seeds/dolibarr.php`; the database is in memory.
 
 ```bash
 python scripts/validate_realworld.py --target dolibarr
 ```
 
-Risultati del 31 dicembre 2026, con lo stesso limite di 60 pagine:
+Results of 31 December 2026, with the same limit of 60 pages:
 
-| | codice precedente | codice attuale |
+| | previous code | current code |
 | --- | --- | --- |
-| pagine attese | 5 su 10 | 10 su 10 |
-| entità attese | 0 su 5 | 5 su 5 |
-| link che modificano dati, non aperti | 4 | 82 |
+| expected pages | 5 of 10 | 10 of 10 |
+| expected entities | 0 of 5 | 5 of 5 |
+| links that change data, not opened | 4 | 82 |
 
-Blueprint valido, scan dei segreti passato. I run hanno fatto correggere:
+Valid Blueprint, secret scan passed. The runs led to fixing:
 
-- schede distinte da un parametro, prima confuse in una pagina sola;
-- link con un token anti-falsificazione, prima seguiti;
-- filtri dell'elenco scambiati per campi del record;
-- linguette di una scheda scambiate per entità.
+- detail pages told apart by a parameter, previously merged into a single page;
+- links with an anti-forgery token, previously followed;
+- list filters mistaken for fields of the record;
+- tabs of a detail page mistaken for entities.
 
-Resta aperto un doppione: il cliente è `Societe` ma anche `Comm`, perché ha due
-schede in due cartelle.
+One duplicate is still open: the customer is `Societe` but also `Comm`, because it has two
+detail pages in two folders.
 
-## Quinto bersaglio: ERPNext
+## Fifth target: ERPNext
 
-`validation/compose.erpnext.yaml` avvia ERPNext 15.129.5 (digest bloccato) con i
-suoi dati dimostrativi: un gestionale costruito dal browser, dove ogni documento
-dichiara il proprio tipo e ha per indirizzo un codice o un nome. Il primo avvio
-richiede circa 7 minuti e l'immagine occupa circa 4 GB. Il database si perde quando
-i container si fermano.
+`validation/compose.erpnext.yaml` starts ERPNext 15.129.5 (pinned digest) with its demo
+data: a business application built by the browser, where every document declares its own
+type and has a code or a name as its address. The first start takes about 7 minutes and the
+image takes about 4 GB. The database is lost when the containers stop.
 
 ```bash
 python scripts/validate_realworld.py --target erpnext
 ```
 
-Risultati del 31 dicembre 2026:
+Results of 31 December 2026:
 
-| | prima misura | ultima misura |
+| | first measurement | last measurement |
 | --- | --- | --- |
-| pagine visitate | 40 | 50 |
-| API attese | 0 su 1 | 1 su 1 |
-| entità attese | 2 su 5 | 4 su 5 |
-| pagine attese | elenco diverso | 6 su 7 |
-| scan dei segreti | **fallito** | passato |
+| pages visited | 40 | 50 |
+| expected APIs | 0 of 1 | 1 of 1 |
+| expected entities | 2 of 5 | 4 of 5 |
+| expected pages | different list | 6 of 7 |
+| secret scan | **failed** | passed |
 
-**Il confronto non è alla pari.** Tra le due misure sono cambiate anche le
-condizioni: si parte dall'elenco degli ordini e non dalla pagina iniziale, il
-limite passa da 40 a 50 pagine, le letture approvate sono di più e l'elenco delle
-pagine attese è stato riscritto. Il miglioramento non viene quindi solo dal codice.
+**The comparison is not like for like.** The conditions also changed between the two
+measurements: the run starts from the list of orders and not from the home page, the limit
+goes from 40 to 50 pages, more reads are approved and the list of expected pages was
+rewritten. The improvement therefore does not come from the code alone.
 
-I run hanno fatto correggere:
+The runs led to fixing:
 
-- **un'email salvata in chiaro**: ERPNext usa l'indirizzo dell'utente come nome di
-  un campo, e si oscuravano solo i valori. Ora si oscurano anche i nomi. Le analisi
-  già salvate non vengono ripulite;
-- pagine lette quando c'era solo la cornice: ora si aspetta anche che il numero di
-  elementi smetta di cambiare, per 10 secondi al massimo;
-- script, fogli di stile e immagini contati come API;
-- record senza `id`, elenchi con colonne separate dai valori e schede con un codice
-  o un nome nell'indirizzo (ADR-022).
+- **an email saved in clear text**: ERPNext uses the user's address as a field name, and
+  only values were redacted. Names are now redacted too. Analyses already saved are not
+  cleaned up;
+- pages read when only the frame was there: Replilab now also waits for the number of
+  elements to stop changing, for 10 seconds at most;
+- scripts, style sheets and images counted as APIs;
+- records without `id`, lists with columns separate from values and detail pages with a
+  code or a name in the address (ADR-022).
 
-Restano fuori le fatture (`/app/sales-invoice` e `SalesInvoice`). Il limite di 50
-pagine ne ha lasciate 185 da visitare: è la causa probabile, non verificata. `user_settings.save` e
-`create_dashboard_settings` non sono approvate, perché scrivono.
+Invoices are still missing (`/app/sales-invoice` and `SalesInvoice`). The limit of 50 pages
+left 185 unvisited: this is the probable cause, not verified. `user_settings.save` and
+`create_dashboard_settings` are not approved, because they write.
 
-## Controllo di regressione
+## Regression check
 
-Con lo stesso codice, il 31 dicembre 2026 sono stati ripetuti gli altri bersagli.
-I recall sono quelli di prima:
+With the same code, the other targets were repeated on 31 December 2026. The recalls are
+the same as before:
 
-| | pagine attese (estese) | API | entità |
+| | expected pages (extended) | APIs | entities |
 | --- | --- | --- | --- |
-| Juice Shop | 0,833 | 1,0 | 1,0 |
-| Gitea | 0,7 | non previste | 0,5 |
-| Odoo | 0,75 | 0,667 | 0,75 |
+| Juice Shop | 0.833 | 1.0 | 1.0 |
+| Gitea | 0.7 | none expected | 0.5 |
+| Odoo | 0.75 | 0.667 | 0.75 |
 
-## Regole di sicurezza per nuovi bersagli
+## Safety rules for new targets
 
-- immagine e versione bloccate, mai `latest`;
-- avvio locale o in ambiente controllato, dati sintetici;
-- nessun sito pubblico come dipendenza del test;
-- origine esatta autorizzata, scritture disattivate salvo approvazione umana;
-- database del bersaglio resettabile;
-- credenziali generate a runtime, mai committate;
-- report senza contenuto grezzo di evidenze o segreti;
-- risultato archiviato con versione del bersaglio e limiti della run.
+- pinned image and version, never `latest`;
+- started locally or in a controlled environment, with synthetic data;
+- no public site as a test dependency;
+- exact authorised origin, writes disabled unless a person approves them;
+- resettable target database;
+- credentials generated at runtime, never committed;
+- reports without raw evidence content or secrets;
+- result archived with the target's version and the limits of the run.

@@ -1,7 +1,9 @@
 # ADR-004: Provider-independent LLM
 
-**Stato:** accettato
+**English** · [Italiano](../it/ADR/004-provider-independent-llm.md)
 
-**Decisione:** interfaccia interna per modelli locali e remoti.
+**Status:** accepted
 
-**Motivo:** evitare lock-in e controllare i costi.
+**Decision:** an internal interface for local and remote models.
+
+**Reason:** avoid lock-in and control costs.

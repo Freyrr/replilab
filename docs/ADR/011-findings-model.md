@@ -1,15 +1,17 @@
-# ADR-011: una tabella per tutti i risultati
+# ADR-011: one table for all results
 
-**Stato:** accettato (2026-12-27)
+**English** · [Italiano](../it/ADR/011-findings-model.md)
 
-**Decisione:** funzionalità, regole, API, entità, processi, ruoli e permessi
-stanno nella tabella `findings`, con attributi JSON validati da uno schema
-Pydantic specifico per tipo. Le relazioni stanno in `relations`.
+**Status:** accepted (2026-12-27)
 
-**Regole:**
-- senza evidenze un risultato è sempre un'ipotesi;
-- una nuova analisi aggiorna i risultati ma non annulla le decisioni umane;
-- ogni revisione indica la versione letta: se è superata viene rifiutata;
-- un permesso non visto è "non visto", non "negato".
+**Decision:** features, rules, APIs, entities, processes, roles and permissions live in
+the `findings` table, with JSON attributes validated by a Pydantic schema specific to
+each type. Relations live in `relations`.
 
-**Motivo:** revisione, evidenze e storia sono uguali per tutti i tipi.
+**Rules:**
+- without evidence, a result is always a hypothesis;
+- a new analysis updates the results but does not undo human decisions;
+- every review states the version it read: if that is outdated, the review is refused;
+- a permission that was not seen is "not seen", not "denied".
+
+**Reason:** review, evidence and history work the same way for all types.

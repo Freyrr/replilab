@@ -1,7 +1,9 @@
 # ADR-005: Canonical Blueprint
 
-**Stato:** accettato
+**English** · [Italiano](../it/ADR/005-canonical-blueprint.md)
 
-**Decisione:** output intermedio versionato e indipendente dal coding agent.
+**Status:** accepted
 
-**Motivo:** consentire la ricostruzione con strumenti diversi.
+**Decision:** a versioned intermediate output, independent of the coding agent.
+
+**Reason:** allow reconstruction with different tools.

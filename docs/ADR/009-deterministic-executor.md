@@ -1,18 +1,19 @@
-# ADR-009: esecutore Playwright deterministico al posto di Browser Use
+# ADR-009: deterministic Playwright executor instead of Browser Use
 
-**Stato:** accettato (2026-12-27)
+**English** · [Italiano](../it/ADR/009-deterministic-executor.md)
 
-**Contesto:** la specifica propone Browser Use per l'esplorazione interattiva.
-La versione 1.0.12 vincola versioni esatte di librerie già bloccate nel
-progetto (tra cui Pydantic) e affida a un modello la scelta dei clic.
+**Status:** accepted (2026-12-27)
 
-**Decisione:** le interazioni sono eseguite da codice Playwright dentro
-l'adapter Crawl4AI. Il runner trova pulsanti e moduli, esegue da solo solo
-quelli senza effetti e ferma ogni richiesta diversa da `GET` e `HEAD`.
-Le azioni che scrivono richiedono l'opzione del progetto e un'approvazione
-valida per una sola esecuzione.
+**Context:** the specification proposes Browser Use for interactive exploration.
+Version 1.0.12 pins exact versions of libraries already pinned in the project
+(including Pydantic) and leaves the choice of clicks to a model.
 
-**Conseguenze:** comportamento ripetibile e verificabile, senza costi di
-modello. L'esplorazione non persegue obiettivi descritti a parole: ciò che non
-raggiunge compare tra le lacune della run. Browser Use si può riconsiderare
-come produttore di azioni *candidate*, mai come esecutore.
+**Decision:** interactions are run by Playwright code inside the Crawl4AI adapter. The
+runner finds buttons and forms, runs on its own only those without effects and stops
+every request other than `GET` and `HEAD`. Actions that write require the project
+option and an approval valid for a single run.
+
+**Consequences:** repeatable, verifiable behaviour, with no model costs. Exploration
+does not pursue goals described in words: what it does not reach appears among the gaps
+of the run. Browser Use can be reconsidered as a producer of *candidate* actions, never
+as an executor.

@@ -1,16 +1,18 @@
-# ADR-010: LangGraph solo per l'analisi
+# ADR-010: LangGraph for the analysis only
 
-**Stato:** accettato (2026-12-27)
+**English** · [Italiano](../it/ADR/010-langgraph-analysis.md)
 
-**Decisione:** la discovery è una coda su PostgreSQL gestita dal worker.
-LangGraph coordina gli analizzatori (funzionale, API, semantico, processi), la
-sintesi e il salvataggio, con checkpoint nello schema `langgraph`.
+**Status:** accepted (2026-12-27)
 
-**Motivo:** la coda rende la discovery sospendibile pagina per pagina senza
-serializzare un browser. Il grafo permette di riprendere un'analisi interrotta
-senza ripetere i nodi già conclusi.
+**Decision:** discovery is a queue on PostgreSQL managed by the worker. LangGraph
+coordinates the analysers (functional, API, semantic, processes), the synthesis and the
+saving, with checkpoints in the `langgraph` schema.
 
-**Ruolo del modello linguistico:** gli analizzatori sono deterministici. Il
-modello, se configurato, propone solo nomi e descrizioni in un campo separato
-(`suggestion`), applicati solo da una persona. Ha un tempo massimo totale; un
-errore o un ritardo non ferma l'analisi.
+**Reason:** the queue lets discovery be suspended page by page without serialising a
+browser. The graph lets an interrupted analysis resume without repeating the nodes
+already completed.
+
+**Role of the language model:** the analysers are deterministic. The model, if
+configured, only suggests names and descriptions in a separate field (`suggestion`),
+applied only by a person. It has a maximum total time; an error or a delay does not stop
+the analysis.

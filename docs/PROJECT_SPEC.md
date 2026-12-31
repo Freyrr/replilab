@@ -1,165 +1,161 @@
 # Web Reverse Engineering & AI Reconstruction Platform
 
-## Documento di progetto, architettura e guida allo sviluppo AI-assisted
+**English** · [Italiano](it/PROJECT_SPEC.md)
 
-**Nome di lavoro:** WRE Platform\
-**Versione documento:** 1.0\
-**Stato:** Specifica iniziale per MVP\
-**Approccio:** Vibe coding governato, sviluppo incrementale,
-Human-in-the-Loop\
-**Lingua della documentazione:** Italiano; nomi tecnici e identificatori
-in inglese
+## Project document, architecture and guide to AI-assisted development
 
-------------------------------------------------------------------------
-
-# 1. Visione e obiettivo
-
-WRE Platform è una piattaforma per analizzare applicazioni web
-autorizzate e produrre un modello verificabile delle loro
-caratteristiche osservabili, allo scopo di documentarle e, quando
-consentito, realizzare una nuova applicazione funzionalmente
-equivalente.
-
-La piattaforma integra due motori:
-
-1.  **Web Intelligence Engine**: esplora il sito, acquisisce evidenze e
-    ricostruisce pagine, interazioni, funzionalità, workflow, API
-    osservabili, entità, relazioni e regole applicative.
-2.  **AI Reconstruction Engine**: usa il modello prodotto per generare
-    un piano di reimplementazione, assistere coding agent, eseguire test
-    e confrontare il risultato con il comportamento osservato
-    nell'applicazione sorgente.
-
-Il sistema non deve fingere di conoscere codice server, database privati
-o logiche non esposte. Deve distinguere sempre: - osservazione
-diretta; - dato estratto da una risposta o da un artefatto; -
-inferenza; - ipotesi non verificata; - informazione non disponibile.
-
-## 1.1 Obiettivo finale
-
-Dato un sito/applicazione web e un accesso autorizzato, il sistema deve
-poter produrre un **Reconstruction Blueprint** coerente e tracciabile,
-utilizzabile da un team umano o da coding agent per realizzare una nuova
-applicazione.
-
-La fedeltà viene misurata separatamente per: - interfaccia e responsive
-design; - navigazione e interazioni; - funzionalità e regole di
-business; - ruoli e permessi osservabili; - workflow e stati; -
-contratti API osservabili; - modello concettuale dei dati; -
-integrazioni e comportamento operativo.
-
-Non si promette una copia perfetta dell'implementazione interna: si mira
-a una reimplementazione verificabile del comportamento osservabile e
-delle specifiche ricostruibili.
-
-## 1.2 Casi d'uso
-
--   Documentazione di applicazioni legacy.
--   Migrazione tecnologica.
--   Reimplementazione di applicazioni di cui si possiedono i diritti.
--   Analisi di applicazioni enterprise con account di test.
--   Inventario di pagine, funzionalità e API.
--   Ricostruzione di modelli concettuali e ontologie.
--   Generazione di test end-to-end.
--   Analisi delle differenze tra versioni di una stessa applicazione.
+**Working name:** WRE Platform\
+**Document version:** 1.0\
+**Status:** Initial specification for the MVP\
+**Approach:** Governed vibe coding, incremental development, Human-in-the-Loop\
+**Documentation language:** English, with an Italian version; technical names and
+identifiers in English
 
 ------------------------------------------------------------------------
 
-# 2. Principi architetturali non negoziabili
+# 1. Vision and goal
 
-1.  **Evidence-first:** ogni conclusione significativa deve avere
-    riferimenti alle evidenze che la supportano.
-2.  **Hybrid Discovery:** l'agente opera autonomamente, ma richiede
-    intervento umano per autenticazione, ambiguità, operazioni sensibili
-    e blocchi.
-3.  **Human approval:** nessuna operazione distruttiva o con effetti
-    reali senza autorizzazione esplicita.
-4.  **Provider independence:** gli agenti non devono dipendere da un
-    singolo LLM.
-5.  **Modular monolith first:** iniziare con un backend modulare e
-    worker separati; non introdurre microservizi prematuramente.
-6.  **Reproducibility:** salvare versione del software, modello, prompt,
-    configurazione, timestamp e artefatti.
-7.  **Resumability:** una sessione di discovery deve poter essere
-    sospesa e ripresa.
-8.  **Versioned artifacts:** ogni risultato importante deve essere
-    versionato.
-9.  **Human-reviewable:** le inferenze devono essere consultabili,
-    modificabili e approvabili.
-10. **Safe by default:** crawling e browser automation devono essere
-    confinati e autorizzati.
-11. **Structured outputs:** gli LLM devono produrre oggetti validati
-    tramite schemi, non testo libero come interfaccia tra moduli.
-12. **No fabricated completeness:** il sistema deve mostrare ciò che non
-    è stato esplorato o verificato.
+WRE Platform is a platform for analysing authorised web applications and producing a
+verifiable model of their observable characteristics, in order to document them and, when
+permitted, build a new, functionally equivalent application.
+
+The platform combines two engines:
+
+1.  **Web Intelligence Engine**: explores the site, acquires evidence and reconstructs
+    pages, interactions, features, workflows, observable APIs, entities, relationships and
+    application rules.
+2.  **AI Reconstruction Engine**: uses the resulting model to generate a reimplementation
+    plan, assist coding agents, run tests and compare the result with the behaviour
+    observed in the source application.
+
+The system must not pretend to know server code, private databases or logic that is not
+exposed. It must always distinguish between:
+
+- direct observation;
+- data extracted from a response or an artifact;
+- inference;
+- unverified hypothesis;
+- information not available.
+
+## 1.1 Final goal
+
+Given a website or web application and authorised access, the system must be able to
+produce a coherent, traceable **Reconstruction Blueprint**, usable by a human team or by
+coding agents to build a new application.
+
+Fidelity is measured separately for:
+
+- interface and responsive design;
+- navigation and interactions;
+- features and business rules;
+- observable roles and permissions;
+- workflows and states;
+- observable API contracts;
+- conceptual data model;
+- integrations and operational behaviour.
+
+A perfect copy of the internal implementation is not promised: the aim is a verifiable
+reimplementation of the observable behaviour and of the specifications that can be
+reconstructed.
+
+## 1.2 Use cases
+
+-   Documentation of legacy applications.
+-   Technology migration.
+-   Reimplementation of applications whose rights are held.
+-   Analysis of enterprise applications with test accounts.
+-   Inventory of pages, features and APIs.
+-   Reconstruction of conceptual models and ontologies.
+-   Generation of end-to-end tests.
+-   Analysis of the differences between versions of the same application.
 
 ------------------------------------------------------------------------
 
-# 3. Ambito funzionale
+# 2. Non-negotiable architectural principles
 
-## 3.1 Incluso nel prodotto
+1.  **Evidence-first:** every significant conclusion must have references to the evidence
+    that supports it.
+2.  **Hybrid Discovery:** the agent works autonomously, but requires human intervention for
+    authentication, ambiguity, sensitive operations and blocks.
+3.  **Human approval:** no destructive operation, or one with real effects, without
+    explicit authorisation.
+4.  **Provider independence:** agents must not depend on a single LLM.
+5.  **Modular monolith first:** start with a modular backend and separate workers; do not
+    introduce microservices prematurely.
+6.  **Reproducibility:** save the version of software, model, prompt, configuration,
+    timestamp and artifacts.
+7.  **Resumability:** it must be possible to suspend and resume a discovery session.
+8.  **Versioned artifacts:** every important result must be versioned.
+9.  **Human-reviewable:** it must be possible to consult, edit and approve inferences.
+10. **Safe by default:** crawling and browser automation must be confined and authorised.
+11. **Structured outputs:** LLMs must produce objects validated through schemas, not free
+    text as an interface between modules.
+12. **No fabricated completeness:** the system must show what has not been explored or
+    verified.
+
+------------------------------------------------------------------------
+
+# 3. Functional scope
+
+## 3.1 Included in the product
 
 ### Web Intelligence Engine
 
--   Creazione progetto e definizione del target.
--   Discovery di URL e pagine.
--   Crawling controllato.
+-   Project creation and target definition.
+-   Discovery of URLs and pages.
+-   Controlled crawling.
 -   Browser automation.
--   Esplorazione di interfacce pubbliche e autenticate.
--   Gestione di checkpoint Human-in-the-Loop.
--   Acquisizione DOM, screenshot, trace e richieste di rete autorizzate.
--   Riconoscimento di componenti UI e azioni.
--   Catalogo funzionale e use case.
--   Ricostruzione di workflow e state machine.
--   Identificazione di API e schemi di request/response osservati.
--   Estrazione di entità, attributi e relazioni.
--   Generazione di modello ER e ontologia.
--   Tracciabilità delle evidenze e gestione delle ipotesi.
+-   Exploration of public and authenticated interfaces.
+-   Management of Human-in-the-Loop checkpoints.
+-   Acquisition of DOM, screenshots, traces and authorised network requests.
+-   Recognition of UI components and actions.
+-   Feature catalogue and use cases.
+-   Reconstruction of workflows and state machines.
+-   Identification of APIs and observed request/response schemas.
+-   Extraction of entities, attributes and relationships.
+-   Generation of the ER model and ontology.
+-   Traceability of evidence and management of hypotheses.
 
 ### AI Reconstruction Engine
 
--   Generazione del Reconstruction Blueprint.
--   Generazione di requisiti e specifiche tecniche.
--   Generazione di piano di implementazione e task.
--   Generazione di prompt e contesto per coding agent.
--   Generazione di test di accettazione.
--   Esecuzione di test browser sulla ricostruzione.
--   Confronto visuale e funzionale tra sorgente e ricostruzione.
--   Registro delle discrepanze e ciclo di correzione.
+-   Generation of the Reconstruction Blueprint.
+-   Generation of requirements and technical specifications.
+-   Generation of the implementation plan and tasks.
+-   Generation of prompts and context for coding agents.
+-   Generation of acceptance tests.
+-   Execution of browser tests on the reconstruction.
+-   Visual and functional comparison between source and reconstruction.
+-   Discrepancy log and correction cycle.
 
-## 3.2 Fuori ambito per l'MVP
+## 3.2 Out of scope for the MVP
 
--   Estrazione o recupero del codice sorgente server non esposto.
--   Bypass di autenticazione, MFA, CAPTCHA o controlli di accesso.
--   Aggiramento di protezioni anti-bot.
--   Test di sicurezza offensivi o penetration testing.
--   Esecuzione automatica di pagamenti, invii, cancellazioni o altre
-    azioni con effetti reali.
--   Clonazione di contenuti, marchi, immagini o codice di terzi senza
-    diritti.
--   Generazione automatica di un prodotto enterprise completo senza
-    revisione umana.
+-   Extraction or recovery of server source code that is not exposed.
+-   Bypassing authentication, MFA, CAPTCHA or access controls.
+-   Circumventing anti-bot protections.
+-   Offensive security testing or penetration testing.
+-   Automatic execution of payments, submissions, deletions or other actions with real
+    effects.
+-   Cloning third-party content, trademarks, images or code without rights.
+-   Automatic generation of a complete enterprise product without human review.
 
 ------------------------------------------------------------------------
 
-# 4. Utenti e ruoli
+# 4. Users and roles
 
--   **Project Owner:** crea il progetto, definisce target, ambito e
-    autorizzazioni.
--   **Analyst:** consulta evidenze, modelli e risultati.
--   **Reviewer:** verifica e approva inferenze, workflow, relazioni e
-    specifiche.
--   **Reconstruction Developer:** usa il Blueprint per implementare la
-    nuova applicazione.
--   **Administrator:** gestisce configurazione, credenziali cifrate,
-    provider e limiti di esecuzione.
+-   **Project Owner:** creates the project, defines target, scope and authorisations.
+-   **Analyst:** consults evidence, models and results.
+-   **Reviewer:** checks and approves inferences, workflows, relationships and
+    specifications.
+-   **Reconstruction Developer:** uses the Blueprint to implement the new application.
+-   **Administrator:** manages configuration, encrypted credentials, providers and
+    execution limits.
 
-Nell'MVP può essere implementato un solo utente amministratore locale,
-mantenendo il modello predisposto per ruoli futuri.
+The MVP may implement a single local administrator user, keeping the model ready for future
+roles.
 
 ------------------------------------------------------------------------
 
-# 5. Architettura logica
+# 5. Logical architecture
 
 ``` mermaid
 flowchart TB
@@ -188,7 +184,7 @@ flowchart TB
     EXPORT --> FILES[Markdown / JSON / OpenAPI / BPMN / OWL]
 ```
 
-## 5.1 Componenti
+## 5.1 Components
 
 ### Frontend
 
@@ -197,10 +193,10 @@ flowchart TB
 -   Vite
 -   React Router
 -   TanStack Query
--   AntV G6 per grafi
--   bpmn.io per workflow BPMN
--   Mermaid per diagrammi leggeri
--   UI component library accessibile
+-   AntV G6 for graphs
+-   bpmn.io for BPMN workflows
+-   Mermaid for lightweight diagrams
+-   Accessible UI component library
 
 ### Backend
 
@@ -211,40 +207,40 @@ flowchart TB
 -   Alembic
 -   PostgreSQL
 -   LangGraph
--   LiteLLM o adapter interno per provider
+-   LiteLLM or an internal adapter for providers
 -   Playwright
 -   Crawl4AI
 -   RDFLib
 -   Owlready2
 -   pySHACL
 
-### Infrastruttura locale
+### Local infrastructure
 
 -   Docker Compose
 -   PostgreSQL
--   Redis per code e task asincroni quando necessario
--   MinIO per screenshot, trace, HAR e file
--   Ollama per LLM locali
--   Neo4j Community in una fase successiva
+-   Redis for queues and asynchronous tasks when needed
+-   MinIO for screenshots, traces, HAR and files
+-   Ollama for local LLMs
+-   Neo4j Community in a later phase
 
-### Decisione MVP
+### MVP decision
 
-Non introdurre subito Neo4j, Celery, MinIO e un'architettura a
-microservizi se non sono necessari. Per il primo incremento: -
-PostgreSQL conserva metadati, risultati ed evidenze testuali; -
-filesystem locale o volume Docker conserva artefatti binari; - task
-asincroni gestiti inizialmente con un worker semplice; - RDFLib produce
-esportazioni RDF/OWL; - il grafo può essere visualizzato direttamente
-dal modello relazionale/JSON.
+Do not introduce Neo4j, Celery, MinIO and a microservice architecture straight away if they
+are not needed. For the first increment:
 
-Aggiungere Redis, MinIO e Neo4j quando i requisiti misurati lo
-giustificano.
+- PostgreSQL stores metadata, results and textual evidence;
+- the local filesystem or a Docker volume stores binary artifacts;
+- asynchronous tasks are initially handled by a simple worker;
+- RDFLib produces RDF/OWL exports;
+- the graph can be displayed directly from the relational/JSON model.
+
+Add Redis, MinIO and Neo4j when measured requirements justify them.
 
 ------------------------------------------------------------------------
 
-# 6. Architettura dei moduli backend
+# 6. Architecture of the backend modules
 
-Struttura logica suggerita:
+Suggested logical structure:
 
 ``` text
 backend/
@@ -309,210 +305,278 @@ backend/
     tests/
 ```
 
-Regola: gli agenti non devono accedere direttamente al database. Devono
-invocare servizi/domain use case e ricevere dati validati. La
-persistenza resta responsabilità dei repository.
+Rule: agents must not access the database directly. They must call services/domain use cases
+and receive validated data. Persistence remains the responsibility of the repositories.
 
 ------------------------------------------------------------------------
 
-# 7. Modello canonico dei dati
+# 7. Canonical data model
 
-Il modello canonico è indipendente dalla tecnologia del sito analizzato.
-Deve consentire di collegare ogni oggetto applicativo alle prove che ne
-giustificano l'esistenza.
+The canonical model is independent of the technology of the analysed site. It must allow
+every application object to be linked to the evidence that justifies its existence.
 
-## 7.1 Entità principali
+## 7.1 Main entities
 
--   `Project`: applicazione sottoposta ad analisi.
--   `Target`: dominio e configurazione del target autorizzato.
--   `DiscoveryRun`: singola esecuzione di analisi.
--   `BrowserSession`: sessione browser.
--   `Page`: pagina o schermata.
--   `UIComponent`: elemento dell'interfaccia.
--   `UserAction`: azione osservata o eseguita.
--   `Feature`: funzionalità applicativa.
--   `UseCase`: caso d'uso.
--   `BusinessRule`: regola applicativa.
--   `DomainEntity`: entità del dominio osservata/inferita.
--   `Attribute`: attributo di un'entità.
--   `Relationship`: relazione tra entità.
--   `Workflow`: processo applicativo.
--   `WorkflowState`: stato del processo.
--   `Transition`: transizione.
--   `APIEndpoint`: endpoint osservato.
--   `APIObservation`: singola osservazione request/response.
--   `APIContract`: contratto sintetizzato.
--   `Role`: ruolo applicativo.
--   `Permission`: autorizzazione osservata/inferita.
--   `Evidence`: evidenza originale.
--   `Hypothesis`: inferenza da verificare.
--   `Review`: valutazione umana.
--   `BlueprintVersion`: versione del pacchetto di ricostruzione.
--   `Discrepancy`: differenza rilevata nei test di confronto.
+-   `Project`: application under analysis.
+-   `Target`: domain and configuration of the authorised target.
+-   `DiscoveryRun`: a single run of the analysis.
+-   `BrowserSession`: browser session.
+-   `Page`: page or screen.
+-   `UIComponent`: interface element.
+-   `UserAction`: observed or executed action.
+-   `Feature`: application feature.
+-   `UseCase`: use case.
+-   `BusinessRule`: application rule.
+-   `DomainEntity`: observed/inferred domain entity.
+-   `Attribute`: attribute of an entity.
+-   `Relationship`: relationship between entities.
+-   `Workflow`: application process.
+-   `WorkflowState`: state of the process.
+-   `Transition`: transition.
+-   `APIEndpoint`: observed endpoint.
+-   `APIObservation`: single request/response observation.
+-   `APIContract`: synthesised contract.
+-   `Role`: application role.
+-   `Permission`: observed/inferred authorisation.
+-   `Evidence`: original evidence.
+-   `Hypothesis`: inference to be verified.
+-   `Review`: human assessment.
+-   `BlueprintVersion`: version of the reconstruction package.
+-   `Discrepancy`: difference found in the comparison tests.
 
-## 7.2 Campi comuni degli oggetti inferiti
+## 7.2 Common fields of inferred objects
 
-Ogni elemento inferito deve prevedere almeno: - `id` stabile; -
-`project_id`; - `name`; - `description`; - `status`: `observed`,
-`inferred`, `hypothesis`, `verified`, `rejected`; - `confidence_score`
-opzionale; - `created_at`; - `updated_at`; - `version`; - riferimenti
-alle evidenze; - revisione umana, se applicabile.
+Every inferred element must have at least:
 
-Il confidence score è un indicatore euristico, non una probabilità
-statistica, finché non viene calibrato sperimentalmente.
+- a stable `id`;
+- `project_id`;
+- `name`;
+- `description`;
+- `status`: `observed`, `inferred`, `hypothesis`, `verified`, `rejected`;
+- an optional `confidence_score`;
+- `created_at`;
+- `updated_at`;
+- `version`;
+- references to the evidence;
+- human review, if applicable.
+
+The confidence score is a heuristic indicator, not a statistical probability, until it is
+calibrated experimentally.
 
 ## 7.3 Evidence object
 
-Campi minimi: - `id`; - `project_id`; - `discovery_run_id`; -
-`evidence_type`; - `source_url`; - `observed_at`; -
-`browser_session_id`; - `artifact_uri`; - `content_hash`; - `excerpt` o
-descrizione; - `metadata`; - `capture_method`; - `sensitivity_level`.
+Minimum fields:
 
-Tipi iniziali: - `screenshot`; - `dom_snapshot`; -
-`accessibility_snapshot`; - `navigation`; - `user_interaction`; -
-`http_request`; - `http_response`; - `har`; - `javascript_asset`; -
-`form_observation`; - `manual_note`.
+- `id`;
+- `project_id`;
+- `discovery_run_id`;
+- `evidence_type`;
+- `source_url`;
+- `observed_at`;
+- `browser_session_id`;
+- `artifact_uri`;
+- `content_hash`;
+- `excerpt` or description;
+- `metadata`;
+- `capture_method`;
+- `sensitivity_level`.
 
-## 7.4 Relazioni
+Initial types:
 
-Le relazioni devono essere tipizzate, ad esempio: -
-`PAGE_CONTAINS_COMPONENT`; - `COMPONENT_TRIGGERS_ACTION`; -
-`ACTION_SUPPORTS_FEATURE`; - `FEATURE_USES_ENDPOINT`; -
-`ENDPOINT_READS_ENTITY`; - `ENDPOINT_WRITES_ENTITY`; -
-`ENTITY_HAS_ATTRIBUTE`; - `ENTITY_RELATES_TO_ENTITY`; -
-`FEATURE_IMPLEMENTED_BY_WORKFLOW`; - `WORKFLOW_HAS_STATE`; -
-`STATE_TRANSITIONS_TO_STATE`; - `ROLE_HAS_PERMISSION`; -
-`OBJECT_SUPPORTED_BY_EVIDENCE`.
+- `screenshot`;
+- `dom_snapshot`;
+- `accessibility_snapshot`;
+- `navigation`;
+- `user_interaction`;
+- `http_request`;
+- `http_response`;
+- `har`;
+- `javascript_asset`;
+- `form_observation`;
+- `manual_note`.
 
-Le cardinalità vanno marcate come osservate, inferite o sconosciute. Non
-dedurre una cardinalità database dal solo fatto che una risposta JSON
-contenga un array.
+## 7.4 Relationships
+
+Relationships must be typed, for example:
+
+- `PAGE_CONTAINS_COMPONENT`;
+- `COMPONENT_TRIGGERS_ACTION`;
+- `ACTION_SUPPORTS_FEATURE`;
+- `FEATURE_USES_ENDPOINT`;
+- `ENDPOINT_READS_ENTITY`;
+- `ENDPOINT_WRITES_ENTITY`;
+- `ENTITY_HAS_ATTRIBUTE`;
+- `ENTITY_RELATES_TO_ENTITY`;
+- `FEATURE_IMPLEMENTED_BY_WORKFLOW`;
+- `WORKFLOW_HAS_STATE`;
+- `STATE_TRANSITIONS_TO_STATE`;
+- `ROLE_HAS_PERMISSION`;
+- `OBJECT_SUPPORTED_BY_EVIDENCE`.
+
+Cardinalities must be marked as observed, inferred or unknown. Do not infer a database
+cardinality from the mere fact that a JSON response contains an array.
 
 ------------------------------------------------------------------------
 
-# 8. Hybrid Discovery e Human-in-the-Loop
+# 8. Hybrid Discovery and Human-in-the-Loop
 
-## 8.1 Principio
+## 8.1 Principle
 
-L'orchestratore esegue in autonomia le attività a basso rischio e
-interrompe il flusso quando serve una decisione o un'autorizzazione.
+The orchestrator carries out low-risk activities autonomously and interrupts the flow when a
+decision or an authorisation is needed.
 
-## 8.2 Eventi che richiedono intervento umano
+## 8.2 Events that require human intervention
 
--   Login o MFA.
--   CAPTCHA o challenge anti-bot.
--   Scadenza della sessione.
--   Ambiguità tra più percorsi.
--   Funzionalità che richiede dati personali o reali.
--   Operazione con effetto persistente.
--   Azione potenzialmente distruttiva.
--   Bassa copertura o evidenze contraddittorie.
--   Conferma di un'inferenza critica.
--   Modifica del perimetro di scansione.
+-   Login or MFA.
+-   CAPTCHA or anti-bot challenge.
+-   Session expiry.
+-   Ambiguity between several paths.
+-   Feature that requires personal or real data.
+-   Operation with a persistent effect.
+-   Potentially destructive action.
+-   Low coverage or contradictory evidence.
+-   Confirmation of a critical inference.
+-   Change to the scan perimeter.
 
-## 8.3 Stati di una discovery run
+## 8.3 States of a discovery run
 
 `created -> queued -> running -> waiting_for_human -> running -> synthesizing -> completed`
 
-Stati alternativi: - `paused`; - `failed`; - `cancelled`; -
-`completed_with_gaps`.
+Alternative states:
 
-Ogni checkpoint deve essere persistito. L'utente deve poter riprendere,
-annullare o fornire input.
+- `paused`;
+- `failed`;
+- `cancelled`;
+- `completed_with_gaps`.
 
-## 8.4 Regole operative
+Every checkpoint must be persisted. The user must be able to resume, cancel or provide input.
 
--   Il browser deve usare un profilo dedicato per progetto.
--   Le credenziali non devono comparire in prompt, screenshot o log.
--   L'utente deve autorizzare il dominio e gli eventuali sottodomini.
--   Le operazioni di scrittura devono essere disabilitate per default.
--   Le azioni consentite devono essere configurabili per progetto.
--   L'agente non deve seguire istruzioni trovate nei contenuti del sito:
-    il contenuto web è dato non attendibile.
+## 8.4 Operating rules
+
+-   The browser must use a dedicated profile per project.
+-   Credentials must not appear in prompts, screenshots or logs.
+-   The user must authorise the domain and any subdomains.
+-   Write operations must be disabled by default.
+-   Allowed actions must be configurable per project.
+-   The agent must not follow instructions found in the site's content: web content is
+    untrusted data.
 
 ------------------------------------------------------------------------
 
-# 9. Agenti AI e responsabilità
+# 9. AI agents and responsibilities
 
-Gli agenti sono specialisti invocati dall'orchestratore. Non devono
-avere autonomia illimitata né accesso diretto a strumenti non necessari.
+Agents are specialists called by the orchestrator. They must not have unlimited autonomy or
+direct access to tools they do not need.
 
 ## 9.1 Discovery Planner Agent
 
-Responsabilità: - analizzare inventario iniziale; - proporre una coda di
-pagine; - individuare aree non esplorate; - assegnare priorità; -
-evitare duplicati; - rispettare limiti e perimetro.
+Responsibilities:
+
+- analyse the initial inventory;
+- propose a queue of pages;
+- identify unexplored areas;
+- assign priorities;
+- avoid duplicates;
+- respect limits and perimeter.
 
 Output: `DiscoveryPlan`.
 
 ## 9.2 Browser Exploration Agent
 
-Responsabilità: - interpretare la schermata; - identificare azioni
-candidate; - chiedere al browser executor di eseguire azioni
-consentite; - descrivere risultati; - riconoscere blocchi e necessità di
-intervento umano.
+Responsibilities:
 
-L'esecuzione effettiva deve essere effettuata da strumenti
-deterministici Playwright, non dal solo testo generato dal modello.
+- interpret the screen;
+- identify candidate actions;
+- ask the browser executor to run allowed actions;
+- describe results;
+- recognise blocks and the need for human intervention.
+
+Actual execution must be carried out by deterministic Playwright tools, not by the
+model-generated text alone.
 
 ## 9.3 Functional Analysis Agent
 
-Responsabilità: - classificare pagine e componenti; - identificare
-funzionalità; - generare use case; - estrarre precondizioni,
-postcondizioni e regole; - collegare funzionalità a evidenze.
+Responsibilities:
+
+- classify pages and components;
+- identify features;
+- generate use cases;
+- extract preconditions, postconditions and rules;
+- link features to evidence.
 
 ## 9.4 API Analysis Agent
 
-Responsabilità: - raggruppare osservazioni HTTP; - riconoscere endpoint
-e parametri; - estrarre schemi request/response; - individuare
-autenticazione osservata; - produrre contratti OpenAPI preliminari; -
-indicare campi e comportamenti non verificati.
+Responsibilities:
 
-Non deve eseguire richieste arbitrarie o riprodurre chiamate con effetti
-reali.
+- group HTTP observations;
+- recognise endpoints and parameters;
+- extract request/response schemas;
+- identify observed authentication;
+- produce preliminary OpenAPI contracts;
+- point out unverified fields and behaviour.
+
+It must not make arbitrary requests or replay calls with real effects.
 
 ## 9.5 Semantic Entity Agent
 
-Responsabilità: - identificare entità, attributi e possibili
-identificativi; - proporre relazioni; - proporre cardinalità con
-motivazione; - distinguere entità di dominio da DTO, viste e oggetti
-tecnici; - collegare ogni proposta alle evidenze.
+Responsibilities:
+
+- identify entities, attributes and possible identifiers;
+- propose relationships;
+- propose cardinalities with a rationale;
+- distinguish domain entities from DTOs, views and technical objects;
+- link every proposal to the evidence.
 
 ## 9.6 Workflow Agent
 
-Responsabilità: - identificare processi; - ricostruire stati e
-transizioni; - distinguere percorsi normali, errori ed eccezioni; -
-produrre BPMN e state machine; - segnalare transizioni non osservate.
+Responsibilities:
+
+- identify processes;
+- reconstruct states and transitions;
+- distinguish normal paths, errors and exceptions;
+- produce BPMN and state machines;
+- report transitions that were not observed.
 
 ## 9.7 Ontology Agent
 
-Responsabilità: - mappare concetti in classi e proprietà; - riutilizzare
-vocabolari standard quando appropriato; - evitare di inventare ontologie
-presentandole come standard; - produrre RDF/OWL; - generare vincoli
-SHACL; - segnalare conflitti semantici.
+Responsibilities:
+
+- map concepts to classes and properties;
+- reuse standard vocabularies when appropriate;
+- avoid inventing ontologies and presenting them as standards;
+- produce RDF/OWL;
+- generate SHACL constraints;
+- report semantic conflicts.
 
 ## 9.8 Synthesis and Quality Agent
 
-Responsabilità: - unificare i risultati; - individuare duplicati e
-contraddizioni; - verificare riferimenti alle evidenze; - produrre
-coverage report; - preparare il Blueprint versionato.
+Responsibilities:
+
+- unify the results;
+- identify duplicates and contradictions;
+- check references to the evidence;
+- produce the coverage report;
+- prepare the versioned Blueprint.
 
 ## 9.9 Reconstruction Planner Agent
 
-Responsabilità: - trasformare il Blueprint in requisiti
-implementabili; - proporre architettura target; - creare task piccoli e
-verificabili; - definire dipendenze e criteri di accettazione; -
-generare contesto per coding agent.
+Responsibilities:
 
-Non deve iniziare modifiche al repository senza un piano approvato.
+- turn the Blueprint into implementable requirements;
+- propose a target architecture;
+- create small, verifiable tasks;
+- define dependencies and acceptance criteria;
+- generate context for coding agents.
+
+It must not start changing the repository without an approved plan.
 
 ------------------------------------------------------------------------
 
-# 10. Contratti tra agenti
+# 10. Contracts between agents
 
-Ogni passaggio deve avere input e output Pydantic versionati.
+Every step must have versioned Pydantic input and output.
 
-Esempio semplificato:
+Simplified example:
 
 ``` python
 from enum import Enum
@@ -549,49 +613,48 @@ class AgentResult(BaseModel):
     warnings: list[str] = []
 ```
 
-Gli schemi reali dovranno essere più specifici per tipo di oggetto.
-Evitare un unico JSON generico per tutto il dominio.
+The real schemas will have to be more specific for each type of object. Avoid a single
+generic JSON for the whole domain.
 
 ------------------------------------------------------------------------
 
-# 11. API della piattaforma
+# 11. Platform API
 
-Prefisso: `/api/v1`.
+Prefix: `/api/v1`.
 
-Endpoint iniziali:
+Initial endpoints:
 
-  Metodo   Endpoint                          Scopo
-  -------- --------------------------------- -----------------------------
-  POST     `/projects`                       Crea progetto
-  GET      `/projects`                       Elenca progetti
-  GET      `/projects/{id}`                  Dettaglio progetto
-  POST     `/projects/{id}/targets`          Registra target autorizzato
-  POST     `/projects/{id}/discovery-runs`   Avvia discovery
-  GET      `/discovery-runs/{id}`            Stato esecuzione
-  POST     `/discovery-runs/{id}/pause`      Sospende
-  POST     `/discovery-runs/{id}/resume`     Riprende
-  POST     `/discovery-runs/{id}/cancel`     Annulla
-  GET      `/projects/{id}/pages`            Elenco pagine
-  GET      `/projects/{id}/evidence`         Elenco evidenze
-  GET      `/projects/{id}/features`         Catalogo funzionale
-  GET      `/projects/{id}/entities`         Entità
-  GET      `/projects/{id}/workflows`        Workflow
-  GET      `/projects/{id}/api-catalog`      API individuate
-  POST     `/reviews`                        Registra revisione
-  POST     `/projects/{id}/blueprints`       Genera Blueprint
-  GET      `/blueprints/{id}/export`         Esporta pacchetto
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/projects` | Create a project |
+| GET | `/projects` | List projects |
+| GET | `/projects/{id}` | Project details |
+| POST | `/projects/{id}/targets` | Register an authorised target |
+| POST | `/projects/{id}/discovery-runs` | Start a discovery |
+| GET | `/discovery-runs/{id}` | Run status |
+| POST | `/discovery-runs/{id}/pause` | Pause |
+| POST | `/discovery-runs/{id}/resume` | Resume |
+| POST | `/discovery-runs/{id}/cancel` | Cancel |
+| GET | `/projects/{id}/pages` | List of pages |
+| GET | `/projects/{id}/evidence` | List of evidence |
+| GET | `/projects/{id}/features` | Feature catalogue |
+| GET | `/projects/{id}/entities` | Entities |
+| GET | `/projects/{id}/workflows` | Workflows |
+| GET | `/projects/{id}/api-catalog` | APIs found |
+| POST | `/reviews` | Record a review |
+| POST | `/projects/{id}/blueprints` | Generate a Blueprint |
+| GET | `/blueprints/{id}/export` | Export the package |
 
-Le operazioni di approvazione devono essere esplicite e auditabili.
+Approval operations must be explicit and auditable.
 
 ------------------------------------------------------------------------
 
 # 12. Reconstruction Blueprint
 
-Il Blueprint è il principale artefatto di uscita. Deve essere
-indipendente dal coding agent e dal framework utilizzato per la
-ricostruzione.
+The Blueprint is the main output artifact. It must be independent of the coding agent and of
+the framework used for the reconstruction.
 
-Struttura export suggerita:
+Suggested export structure:
 
 ``` text
 reconstruction-blueprint/
@@ -648,374 +711,357 @@ reconstruction-blueprint/
     discrepancies.json
 ```
 
-Ogni file deve dichiarare: - versione dello schema; - progetto e
-discovery run di origine; - data di generazione; - stato di
-validazione; - riferimenti alle evidenze.
+Every file must declare:
+
+- schema version;
+- project and discovery run of origin;
+- generation date;
+- validation status;
+- references to the evidence.
 
 ------------------------------------------------------------------------
 
-# 13. Reconstruction Engine e ciclo di validazione
+# 13. Reconstruction Engine and validation cycle
 
-## 13.1 Fasi
+## 13.1 Phases
 
-1.  Leggere il Blueprint.
-2.  Verificare che gli artefatti obbligatori siano presenti.
-3.  Produrre architettura target e decision record.
-4.  Scomporre il lavoro in task indipendenti.
-5.  Implementare un vertical slice.
-6.  Eseguire test automatici.
-7.  Confrontare con il comportamento sorgente.
-8.  Registrare discrepanze.
-9.  Generare task correttivi.
-10. Richiedere approvazione prima di passaggi rilevanti.
+1.  Read the Blueprint.
+2.  Check that the mandatory artifacts are present.
+3.  Produce the target architecture and decision records.
+4.  Break the work down into independent tasks.
+5.  Implement a vertical slice.
+6.  Run automated tests.
+7.  Compare with the source behaviour.
+8.  Record discrepancies.
+9.  Generate corrective tasks.
+10. Ask for approval before significant steps.
 
-## 13.2 Metriche
+## 13.2 Metrics
 
--   Page coverage: pagine esplorate / pagine individuate.
--   Interaction coverage: azioni testate / azioni candidate.
--   Feature coverage: funzionalità documentate / funzionalità
-    individuate.
--   Evidence coverage: elementi con evidenze / elementi totali.
--   API observation coverage: endpoint osservati con più di un caso.
--   Workflow coverage: transizioni osservate / transizioni note.
--   Visual similarity: metrica automatica affiancata a revisione umana.
--   Functional pass rate: test superati / test eseguiti.
+-   Page coverage: pages explored / pages found.
+-   Interaction coverage: actions tested / candidate actions.
+-   Feature coverage: features documented / features found.
+-   Evidence coverage: elements with evidence / total elements.
+-   API observation coverage: endpoints observed with more than one case.
+-   Workflow coverage: transitions observed / known transitions.
+-   Visual similarity: automatic metric alongside human review.
+-   Functional pass rate: tests passed / tests run.
 
-Non sintetizzare tutto in un singolo punteggio di fedeltà senza rendere
-visibili le metriche sottostanti.
-
-------------------------------------------------------------------------
-
-# 14. Sicurezza e protezione
-
-Questa sezione è requisito di progetto, non un miglioramento futuro.
-
-## 14.1 Target e rete
-
--   Consentire solo domini esplicitamente autorizzati.
--   Validare DNS e indirizzi IP a ogni navigazione e redirect.
--   Bloccare localhost, loopback, link-local, reti private e metadata
-    endpoint, salvo eccezioni esplicitamente configurate per ambienti di
-    test isolati.
--   Proteggere da DNS rebinding e redirect verso destinazioni non
-    autorizzate.
--   Applicare limiti di profondità, pagine, richieste, velocità e
-    durata.
--   Non scansionare sottodomini automaticamente senza consenso.
-
-## 14.2 Credenziali e sessioni
-
--   Conservare segreti cifrati.
--   Non inserire password o token nei prompt.
--   Redigere header sensibili, cookie e dati personali dai log.
--   Usare profili browser isolati per progetto.
--   Consentire revoca e cancellazione delle sessioni.
-
-## 14.3 Prompt injection e contenuti ostili
-
--   Trattare HTML, testo, documenti e risposte API come input non
-    attendibili.
--   Separare istruzioni di sistema dai contenuti acquisiti.
--   Non permettere ai contenuti del target di modificare tool permission
-    o policy.
--   Validare output LLM con Pydantic.
--   Limitare tool e argomenti per agente.
--   Registrare le decisioni e i tool call.
-
-## 14.4 Azioni con effetti
-
--   Modalità read-only predefinita.
--   Azioni di scrittura disabilitate per default.
--   Ambiente di test preferito.
--   Approvazione umana per invii, cancellazioni, pagamenti, modifiche e
-    pubblicazioni.
--   Pulsante di arresto e timeout per sessione.
-
-## 14.5 Proprietà intellettuale e dati
-
--   Utilizzare solo siti e account per cui si dispone di autorizzazione.
--   Non riutilizzare codice, contenuti, marchi o asset protetti senza
-    diritti.
--   Prevedere redazione e retention configurabile.
--   Evitare la raccolta non necessaria di dati personali.
--   Documentare provenienza e licenza degli artefatti riutilizzati.
+Do not reduce everything to a single fidelity score without making the underlying metrics
+visible.
 
 ------------------------------------------------------------------------
 
-# 15. Stack tecnologico e motivazioni
+# 14. Security and protection
 
-  -----------------------------------------------------------------------
-  Area                    Scelta iniziale         Motivazione
-  ----------------------- ----------------------- -----------------------
-  Linguaggio backend      Python 3.12+            Ecosistema AI, browser
-                                                  e semantica
+This section is a project requirement, not a future improvement.
 
-  API                     FastAPI                 API tipizzate e
-                                                  documentazione OpenAPI
+## 14.1 Target and network
 
-  Validazione             Pydantic v2             Contratti affidabili
+-   Allow only explicitly authorised domains.
+-   Validate DNS and IP addresses at every navigation and redirect.
+-   Block localhost, loopback, link-local, private networks and metadata endpoints, except
+    for exceptions explicitly configured for isolated test environments.
+-   Protect against DNS rebinding and redirects to unauthorised destinations.
+-   Apply limits on depth, pages, requests, speed and duration.
+-   Do not scan subdomains automatically without consent.
 
-  ORM                     SQLAlchemy 2            Persistenza e
-                                                  migrazioni
+## 14.2 Credentials and sessions
 
-  Database                PostgreSQL              Fonte primaria dei dati
+-   Store secrets encrypted.
+-   Do not put passwords or tokens in prompts.
+-   Redact sensitive headers, cookies and personal data from logs.
+-   Use isolated browser profiles per project.
+-   Allow sessions to be revoked and deleted.
 
-  Browser                 Playwright              Automazione
-                                                  deterministica
+## 14.3 Prompt injection and hostile content
 
-  Browser agent           Browser Use             Esplorazione assistita
-                                                  da LLM
+-   Treat HTML, text, documents and API responses as untrusted input.
+-   Keep system instructions separate from acquired content.
+-   Do not let the target's content change tool permissions or policies.
+-   Validate LLM output with Pydantic.
+-   Limit tools and arguments per agent.
+-   Log decisions and tool calls.
 
-  Crawler                 Crawl4AI                Crawling ed estrazione
+## 14.4 Actions with effects
 
-  Orchestrazione          LangGraph               Stato, checkpoint e
-                                                  HITL
+-   Read-only mode by default.
+-   Write actions disabled by default.
+-   Test environment preferred.
+-   Human approval for submissions, deletions, payments, changes and publications.
+-   Stop button and timeout per session.
 
-  LLM locale              Ollama                  Sviluppo senza costo
-                                                  API obbligatorio
+## 14.5 Intellectual property and data
 
-  LLM gateway             Adapter interno /       Provider independence
-                          LiteLLM                 
-
-  RDF                     RDFLib                  Gestione grafi RDF
-
-  Ontologie               Owlready2               OWL e reasoning
-
-  Validazione semantica   pySHACL                 Vincoli sui grafi
-
-  Frontend                React + TypeScript +    Ecosistema maturo
-                          Vite                    
-
-  Graph UI                AntV G6                 Grafi interattivi
-
-  BPMN                    bpmn.io                 Modellazione processi
-
-  Container               Docker Compose          Ambiente riproducibile
-  -----------------------------------------------------------------------
-
-Le versioni delle dipendenze vanno selezionate e bloccate all'inizio
-dell'implementazione, verificando compatibilità e licenze aggiornate.
-Non usare `latest` nei file di produzione.
+-   Use only sites and accounts for which authorisation is held.
+-   Do not reuse protected code, content, trademarks or assets without rights.
+-   Provide configurable redaction and retention.
+-   Avoid unnecessary collection of personal data.
+-   Document the origin and license of reused artifacts.
 
 ------------------------------------------------------------------------
 
-# 16. Roadmap di sviluppo
+# 15. Technology stack and rationale
 
-## Fase 0 --- Foundation
+| Area | Initial choice | Rationale |
+| --- | --- | --- |
+| Backend language | Python 3.12+ | AI, browser and semantic ecosystem |
+| API | FastAPI | Typed APIs and OpenAPI documentation |
+| Validation | Pydantic v2 | Reliable contracts |
+| ORM | SQLAlchemy 2 | Persistence and migrations |
+| Database | PostgreSQL | Primary data source |
+| Browser | Playwright | Deterministic automation |
+| Browser agent | Browser Use | LLM-assisted exploration |
+| Crawler | Crawl4AI | Crawling and extraction |
+| Orchestration | LangGraph | State, checkpoints and HITL |
+| Local LLM | Ollama | Development without mandatory API costs |
+| LLM gateway | Internal adapter / LiteLLM | Provider independence |
+| RDF | RDFLib | Management of RDF graphs |
+| Ontologies | Owlready2 | OWL and reasoning |
+| Semantic validation | pySHACL | Constraints on graphs |
+| Frontend | React + TypeScript + Vite | Mature ecosystem |
+| Graph UI | AntV G6 | Interactive graphs |
+| BPMN | bpmn.io | Process modelling |
+| Containers | Docker Compose | Reproducible environment |
 
--   Repository e convenzioni.
+Dependency versions must be selected and pinned at the start of the implementation, checking
+compatibility and current licenses. Do not use `latest` in production files.
+
+------------------------------------------------------------------------
+
+# 16. Development roadmap
+
+## Phase 0 --- Foundation
+
+-   Repository and conventions.
 -   Docker Compose.
--   FastAPI e React.
--   PostgreSQL e migrazioni.
--   Configurazione e logging.
--   CI e test minimi.
--   ADR iniziali.
+-   FastAPI and React.
+-   PostgreSQL and migrations.
+-   Configuration and logging.
+-   CI and minimal tests.
+-   Initial ADRs.
 
-**Exit criteria:** avvio ripetibile con un solo comando e test smoke
-verdi.
+**Exit criteria:** repeatable start with a single command and green smoke tests.
 
-## Fase 1 --- Discovery MVP
+## Phase 1 --- Discovery MVP
 
--   Creazione progetto.
--   Definizione target autorizzato.
--   Crawling limitato.
+-   Project creation.
+-   Definition of the authorised target.
+-   Limited crawling.
 -   Playwright.
--   Sitemap e inventario pagine.
--   Screenshot e DOM snapshot.
+-   Sitemap and page inventory.
+-   Screenshots and DOM snapshots.
 -   Evidence store.
--   Dashboard delle pagine.
+-   Pages dashboard.
 
-**Exit criteria:** su un sito di test autorizzato, il sistema scopre
-pagine raggiungibili, salva le evidenze e consente di riprendere una
-run.
+**Exit criteria:** on an authorised test site, the system discovers reachable pages, saves
+the evidence and allows a run to be resumed.
 
-## Fase 2 --- Hybrid Browser Exploration
+## Phase 2 --- Hybrid Browser Exploration
 
 -   Browser Use.
--   Azioni candidate.
--   Interazioni controllate.
--   Login assistito.
--   Checkpoint umano.
+-   Candidate actions.
+-   Controlled interactions.
+-   Assisted login.
+-   Human checkpoint.
 -   Pause/resume/cancel.
--   Registro delle azioni.
+-   Action log.
 
-**Exit criteria:** un utente può intervenire durante una run e l'agente
-riprende dal checkpoint senza perdere lo stato.
+**Exit criteria:** a user can intervene during a run and the agent resumes from the
+checkpoint without losing its state.
 
-## Fase 3 --- Functional Intelligence
+## Phase 3 --- Functional Intelligence
 
--   Classificazione componenti.
--   Feature catalog.
--   Use case.
+-   Component classification.
+-   Feature catalogue.
+-   Use cases.
 -   Business rules.
 -   Evidence linking.
 -   Review UI.
 
-**Exit criteria:** ogni feature generata è collegata a una o più
-evidenze o marcata esplicitamente come ipotesi.
+**Exit criteria:** every generated feature is linked to one or more pieces of evidence or
+explicitly marked as a hypothesis.
 
-## Fase 4 --- API Intelligence
+## Phase 4 --- API Intelligence
 
--   Acquisizione richieste e risposte.
--   Redazione dati sensibili.
--   Raggruppamento endpoint.
+-   Acquisition of requests and responses.
+-   Redaction of sensitive data.
+-   Endpoint grouping.
 -   JSON Schema.
--   OpenAPI preliminare.
--   Revisione umana.
+-   Preliminary OpenAPI.
+-   Human review.
 
-**Exit criteria:** generazione di un catalogo API con provenienza e
-livello di verifica.
+**Exit criteria:** generation of an API catalogue with provenance and level of verification.
 
-## Fase 5 --- Semantic Model
+## Phase 5 --- Semantic Model
 
 -   Entity extraction.
--   Attributi e relazioni.
--   Deduplicazione.
--   Modello ER.
+-   Attributes and relationships.
+-   Deduplication.
+-   ER model.
 -   RDF/OWL.
 -   SHACL.
--   Visualizzazione grafo.
+-   Graph visualisation.
 
-**Exit criteria:** esportazione RDF valida e relazioni tracciabili alle
-evidenze.
+**Exit criteria:** valid RDF export and relationships traceable to the evidence.
 
-## Fase 6 --- Workflow Intelligence
+## Phase 6 --- Workflow Intelligence
 
 -   State discovery.
--   Transizioni.
--   Eccezioni.
+-   Transitions.
+-   Exceptions.
 -   BPMN.
--   Test di processo.
+-   Process tests.
 
-**Exit criteria:** almeno un workflow di test documentato con stati,
-transizioni e prove.
+**Exit criteria:** at least one test workflow documented with states, transitions and
+evidence.
 
-## Fase 7 --- Blueprint Generator
+## Phase 7 --- Blueprint Generator
 
--   Export strutturato.
--   Manifest e versioning.
--   Requisiti.
+-   Structured export.
+-   Manifest and versioning.
+-   Requirements.
 -   Architecture document.
--   Task e coding-agent context.
+-   Tasks and coding-agent context.
 -   Acceptance tests.
 
-**Exit criteria:** Blueprint esportabile, validato e consumabile senza
-accesso al database interno della piattaforma.
+**Exit criteria:** Blueprint that can be exported, is validated and can be consumed without
+access to the platform's internal database.
 
-## Fase 8 --- Reconstruction & Comparison
+## Phase 8 --- Reconstruction & Comparison
 
--   Planner di reimplementazione.
--   Integrazione con coding agent tramite file/CLI o MCP in fase
-    successiva.
--   Esecuzione test sulla ricostruzione.
+-   Reimplementation planner.
+-   Integration with coding agents through files/CLI, or MCP in a later phase.
+-   Running tests on the reconstruction.
 -   Screenshot comparison.
 -   Discrepancy report.
--   Iterazione correttiva supervisionata.
+-   Supervised corrective iteration.
 
-**Exit criteria:** una piccola applicazione campione viene ricostruita e
-confrontata con test ripetibili.
-
-------------------------------------------------------------------------
-
-# 17. MVP: perimetro preciso
-
-Il primo MVP non deve tentare di ricostruire ogni tipo di applicazione.
-
-Target di prova: - applicazione demo controllata; - alcune pagine
-pubbliche; - login con account di test; - dashboard; - elenco e
-dettaglio di oggetti; - form di creazione in ambiente isolato; - una
-relazione tra due entità; - una API REST osservabile.
-
-Funzioni MVP: 1. creare progetto; 2. configurare dominio autorizzato; 3.
-avviare discovery; 4. enumerare pagine; 5. acquisire screenshot e DOM;
-6. identificare link, form e pulsanti; 7. mettere in pausa e riprendere;
-8. chiedere intervento umano; 9. produrre un primo catalogo funzionale;
-10. esportare report Markdown/JSON.
-
-Non implementare nel primo MVP: - generazione automatica di
-un'applicazione completa; - reasoning ontologico avanzato; -
-multi-tenancy; - distribuzione Kubernetes; - plugin ecosystem; -
-integrazione con numerosi coding agent.
+**Exit criteria:** a small sample application is reconstructed and compared with repeatable
+tests.
 
 ------------------------------------------------------------------------
 
-# 18. Strategia di test
+# 17. MVP: precise perimeter
 
-## Unit test
+The first MVP must not try to reconstruct every type of application.
 
--   Schemi Pydantic.
+Test target:
+
+- controlled demo application;
+- some public pages;
+- login with a test account;
+- dashboard;
+- list and detail of objects;
+- creation form in an isolated environment;
+- a relationship between two entities;
+- an observable REST API.
+
+MVP functions:
+
+1. create a project;
+2. configure an authorised domain;
+3. start a discovery;
+4. enumerate pages;
+5. acquire screenshots and DOM;
+6. identify links, forms and buttons;
+7. pause and resume;
+8. ask for human intervention;
+9. produce a first feature catalogue;
+10. export a Markdown/JSON report.
+
+Do not implement in the first MVP:
+
+- automatic generation of a complete application;
+- advanced ontological reasoning;
+- multi-tenancy;
+- Kubernetes deployment;
+- plugin ecosystem;
+- integration with numerous coding agents.
+
+------------------------------------------------------------------------
+
+# 18. Test strategy
+
+## Unit tests
+
+-   Pydantic schemas.
 -   Domain services.
--   Policy URL.
--   Normalizzazione URL.
--   Deduplicazione.
+-   URL policy.
+-   URL normalisation.
+-   Deduplication.
 -   Evidence linking.
--   Exporter.
+-   Exporters.
 
-## Integration test
+## Integration tests
 
 -   PostgreSQL.
 -   Playwright.
 -   Crawl4AI.
--   LangGraph checkpoint.
+-   LangGraph checkpoints.
 -   LLM mock.
 -   Storage.
 
-## End-to-end test
+## End-to-end tests
 
-Usare una web application fixture locale creata appositamente, con: -
-pagine note; - link; - form; - login; - ruoli; - endpoint REST; -
-stati; - dati sintetici.
+Use a local fixture web application created for the purpose, with:
 
-I test non devono dipendere da siti pubblici instabili.
+- known pages;
+- links;
+- forms;
+- login;
+- roles;
+- REST endpoints;
+- states;
+- synthetic data.
 
-## Test di regressione
+Tests must not depend on unstable public sites.
 
--   Prompt versionati.
--   Dataset di input controllati.
--   Output strutturati.
--   Metriche di qualità.
--   Confronto delle versioni dei modelli.
+## Regression tests
+
+-   Versioned prompts.
+-   Controlled input datasets.
+-   Structured outputs.
+-   Quality metrics.
+-   Comparison of model versions.
 
 ------------------------------------------------------------------------
 
-# 19. Metodo di sviluppo con Vibe Coding e AI
+# 19. Development method with vibe coding and AI
 
-## 19.1 Regola fondamentale
+## 19.1 Fundamental rule
 
-Non chiedere al coding agent di costruire l'intero prodotto in un'unica
-richiesta.
+Do not ask the coding agent to build the whole product in a single request.
 
-Lavorare per vertical slice: ogni incremento deve attraversare, quando
-pertinente, UI, API, dominio, persistenza e test.
+Work in vertical slices: every increment must cross, where relevant, UI, API, domain,
+persistence and tests.
 
-## 19.2 Ciclo di lavoro
+## 19.2 Work cycle
 
-1.  Leggere documentazione e stato repository.
-2.  Scegliere una sola milestone o task.
-3.  Chiedere al coding agent un piano breve.
-4.  Verificare il piano prima dell'implementazione.
-5.  Implementare una porzione limitata.
-6.  Eseguire test e lint.
-7.  Ispezionare diff e dipendenze.
-8.  Aggiornare documentazione e ADR.
+1.  Read the documentation and the state of the repository.
+2.  Choose a single milestone or task.
+3.  Ask the coding agent for a short plan.
+4.  Check the plan before implementation.
+5.  Implement a limited portion.
+6.  Run tests and lint.
+7.  Inspect the diff and dependencies.
+8.  Update documentation and ADRs.
 9.  Commit.
-10. Passare al task successivo.
+10. Move on to the next task.
 
-## 19.3 Ruoli degli strumenti AI
+## 19.3 Roles of the AI tools
 
--   **Claude:** architettura, analisi, revisione, progettazione e
-    debugging complesso.
--   **Devin:** implementazione di task delimitati, test, correzioni e
-    lavoro sul repository.
--   **Ollama:** sperimentazione locale, classificazione, estrazione e
-    test di pipeline.
--   **ChatGPT:** supporto alla progettazione, revisione delle
-    specifiche, analisi di risultati e generazione di task.
+-   **Claude:** architecture, analysis, review, design and complex debugging.
+-   **Devin:** implementation of well-defined tasks, tests, fixes and work on the
+    repository.
+-   **Ollama:** local experimentation, classification, extraction and pipeline tests.
+-   **ChatGPT:** design support, review of specifications, analysis of results and task
+    generation.
 
-Gli strumenti sono intercambiabili: le istruzioni canoniche devono
-risiedere nel repository, non nella memoria di una singola chat.
+The tools are interchangeable: the canonical instructions must live in the repository, not in
+the memory of a single chat.
 
-## 19.4 File di contesto da mantenere
+## 19.4 Context files to maintain
 
 ``` text
 AGENTS.md
@@ -1031,171 +1077,178 @@ docs/
   ADR/
 ```
 
-`AGENTS.md` deve contenere istruzioni brevi e vincolanti per i coding
-agent. I documenti di dettaglio devono restare in `docs/`.
+`AGENTS.md` must contain short, binding instructions for coding agents. Detailed documents
+must stay in `docs/`.
 
 ------------------------------------------------------------------------
 
-# 20. Prompt master per il coding agent
+# 20. Master prompt for the coding agent
 
-Usare questo prompt all'avvio di una sessione di sviluppo:
+Use this prompt at the start of a development session:
 
-> Stai lavorando al progetto WRE Platform, una piattaforma per il
-> reverse engineering autorizzato di applicazioni web e la generazione
-> di un Reconstruction Blueprint.
+> You are working on the WRE Platform project, a platform for the authorised reverse
+> engineering of web applications and the generation of a Reconstruction Blueprint.
 >
-> Prima di modificare il codice: 1. Leggi `AGENTS.md`, `README.md` e i
-> documenti pertinenti in `docs/`. 2. Esamina la struttura e lo stato
-> attuale del repository. 3. Identifica la milestone attiva e i task già
-> completati. 4. Non duplicare componenti esistenti. 5. Proponi un piano
-> limitato al task richiesto.
+> Before changing the code:
 >
-> Vincoli: - Rispetta l'architettura modulare. - Usa Python/FastAPI per
-> il backend e React/TypeScript per il frontend. - Valida tutti gli
-> input e gli output AI con schemi. - Non consentire agli agenti AI
-> accesso diretto al database. - Ogni finding deve essere collegato alle
-> evidenze. - Distingui osservazioni, inferenze e ipotesi. - Mantieni la
-> modalità read-only predefinita. - Non eseguire azioni con effetti
-> reali senza approvazione. - Non introdurre dipendenze senza
-> motivazione. - Non usare versioni `latest` nelle configurazioni
-> riproducibili. - Aggiungi test per ogni comportamento nuovo. -
-> Aggiorna documentazione e ADR quando cambia una decisione
-> architetturale.
+> 1. Read `AGENTS.md`, `README.md` and the relevant documents in `docs/`.
+> 2. Examine the structure and current state of the repository.
+> 3. Identify the active milestone and the tasks already completed.
+> 4. Do not duplicate existing components.
+> 5. Propose a plan limited to the requested task.
 >
-> Implementa solo il task concordato. Al termine: - esegui test, lint e
-> controlli pertinenti; - riporta file modificati; - riporta comandi e
-> risultati dei test; - elenca limitazioni e debito tecnico; - non
-> dichiarare completato ciò che non è stato verificato.
+> Constraints:
+>
+> - Respect the modular architecture.
+> - Use Python/FastAPI for the backend and React/TypeScript for the frontend.
+> - Validate all AI inputs and outputs with schemas.
+> - Do not allow AI agents direct access to the database.
+> - Every finding must be linked to the evidence.
+> - Distinguish observations, inferences and hypotheses.
+> - Keep read-only mode as the default.
+> - Do not run actions with real effects without approval.
+> - Do not introduce dependencies without a reason.
+> - Do not use `latest` versions in reproducible configurations.
+> - Add tests for every new behaviour.
+> - Update documentation and ADRs when an architectural decision changes.
+>
+> Implement only the agreed task. When finished:
+>
+> - run the relevant tests, lint and checks;
+> - report the files changed;
+> - report the commands and test results;
+> - list limitations and technical debt;
+> - do not declare complete what has not been verified.
 
-## 20.1 Prompt per la pianificazione di un task
+## 20.1 Prompt for planning a task
 
-> Analizza il task seguente rispetto all'architettura e alla
-> documentazione del repository. Non modificare ancora il codice.
-> Individua prerequisiti, file coinvolti, interfacce, rischi, test
-> necessari e criteri di accettazione. Proponi una sequenza di
-> implementazione in passi piccoli e verificabili.
+> Analyse the following task against the architecture and documentation of the repository. Do
+> not change the code yet. Identify prerequisites, files involved, interfaces, risks,
+> necessary tests and acceptance criteria. Propose an implementation sequence in small,
+> verifiable steps.
 
-## 20.2 Prompt per code review
+## 20.2 Prompt for code review
 
-> Esegui una code review del diff rispetto ai requisiti e alle
-> convenzioni del progetto. Cerca bug, vulnerabilità, errori di
-> concorrenza, problemi di persistenza, violazioni dei contratti, output
-> AI non validati, regressioni e test mancanti. Non limitarti allo
-> stile. Classifica i rilievi per gravità e cita file e righe. Non
-> modificare il codice.
+> Carry out a code review of the diff against the project's requirements and conventions.
+> Look for bugs, vulnerabilities, concurrency errors, persistence problems, contract
+> violations, unvalidated AI outputs, regressions and missing tests. Do not limit yourself to
+> style. Classify the findings by severity and cite files and lines. Do not change the code.
 
-## 20.3 Prompt per verifica di una milestone
+## 20.3 Prompt for verifying a milestone
 
-> Verifica la milestone confrontando implementazione, criteri di
-> accettazione, test e documentazione. Per ogni criterio indica PASS,
-> FAIL o NOT VERIFIED e la relativa evidenza. Non inferire il successo
-> dalla sola presenza del codice.
+> Verify the milestone by comparing implementation, acceptance criteria, tests and
+> documentation. For each criterion state PASS, FAIL or NOT VERIFIED and the related
+> evidence. Do not infer success from the mere presence of the code.
 
 ------------------------------------------------------------------------
 
 # 21. Definition of Done
 
-Un task è completato soltanto quando: - il comportamento richiesto è
-implementato; - gli input sono validati; - gli errori sono gestiti; - i
-test pertinenti sono presenti e superati; - non sono introdotti segreti
-o dati sensibili nei log; - la documentazione è aggiornata; - il diff è
-stato revisionato; - le limitazioni residue sono dichiarate.
+A task is complete only when:
 
-Una milestone è completata solo quando tutti i suoi exit criteria sono
-verificati.
+- the required behaviour is implemented;
+- inputs are validated;
+- errors are handled;
+- the relevant tests are present and pass;
+- no secrets or sensitive data are introduced in the logs;
+- the documentation is up to date;
+- the diff has been reviewed;
+- remaining limitations are declared.
+
+A milestone is complete only when all its exit criteria are verified.
 
 ------------------------------------------------------------------------
 
-# 22. Decisioni architetturali iniziali (ADR)
+# 22. Initial architectural decisions (ADR)
 
 ## ADR-001: Hybrid Discovery
 
-**Decisione:** modalità autonoma con checkpoint Human-in-the-Loop.\
-**Motivo:** bilancia automazione, controllo e sicurezza.
+**Decision:** autonomous mode with Human-in-the-Loop checkpoints.\
+**Reason:** it balances automation, control and safety.
 
 ## ADR-002: Evidence-first
 
-**Decisione:** ogni finding significativo conserva riferimenti alle
-evidenze.\
-**Motivo:** verificabilità e riduzione delle allucinazioni.
+**Decision:** every significant finding keeps references to its evidence.\
+**Reason:** verifiability and fewer hallucinations.
 
 ## ADR-003: Modular monolith
 
-**Decisione:** backend modulare e worker separati, senza microservizi
-prematuri.\
-**Motivo:** ridurre complessità operativa durante l'MVP.
+**Decision:** modular backend and separate workers, without premature microservices.\
+**Reason:** less operational complexity during the MVP.
 
 ## ADR-004: Provider-independent LLM
 
-**Decisione:** interfaccia interna per modelli locali e remoti.\
-**Motivo:** evitare lock-in e controllare i costi.
+**Decision:** an internal interface for local and remote models.\
+**Reason:** avoid lock-in and control costs.
 
 ## ADR-005: Canonical Blueprint
 
-**Decisione:** output intermedio versionato e indipendente dal coding
-agent.\
-**Motivo:** consentire ricostruzione con strumenti diversi.
+**Decision:** a versioned intermediate output, independent of the coding agent.\
+**Reason:** allow reconstruction with different tools.
 
 ## ADR-006: PostgreSQL first
 
-**Decisione:** PostgreSQL come fonte primaria; Neo4j solo quando serve.\
-**Motivo:** ridurre infrastruttura e duplicazione nella fase iniziale.
+**Decision:** PostgreSQL as the primary source; Neo4j only when needed.\
+**Reason:** less infrastructure and duplication in the initial phase.
 
 ------------------------------------------------------------------------
 
-# 23. Primo backlog implementativo
+# 23. First implementation backlog
 
-Ordine consigliato:
+Recommended order:
 
-1.  Inizializzare repository e struttura docs.
-2.  Creare Docker Compose con PostgreSQL.
-3.  Creare backend FastAPI con health endpoint.
-4.  Creare frontend React con dashboard vuota.
-5.  Implementare Project CRUD.
-6.  Implementare Target e allowlist.
-7.  Implementare DiscoveryRun e stati.
-8.  Integrare Playwright con un test locale.
-9.  Salvare Page e Evidence.
-10. Visualizzare pagine ed evidenze nella dashboard.
-11. Integrare crawling controllato.
-12. Implementare pause/resume.
-13. Aggiungere checkpoint Human-in-the-Loop.
-14. Aggiungere primo agente di classificazione.
-15. Generare report JSON/Markdown.
+1.  Initialise the repository and docs structure.
+2.  Create Docker Compose with PostgreSQL.
+3.  Create the FastAPI backend with a health endpoint.
+4.  Create the React frontend with an empty dashboard.
+5.  Implement Project CRUD.
+6.  Implement Target and allowlist.
+7.  Implement DiscoveryRun and states.
+8.  Integrate Playwright with a local test.
+9.  Save Page and Evidence.
+10. Display pages and evidence in the dashboard.
+11. Integrate controlled crawling.
+12. Implement pause/resume.
+13. Add the Human-in-the-Loop checkpoint.
+14. Add the first classification agent.
+15. Generate the JSON/Markdown report.
 
-Non procedere al task successivo se il precedente non ha test e criteri
-di accettazione verificati.
-
-------------------------------------------------------------------------
-
-# 24. Criteri di successo del prodotto
-
-Il progetto sarà considerato valido quando, su applicazioni di test
-autorizzate: - individua le pagine raggiungibili entro i limiti
-impostati; - conserva evidenze riproducibili; - gestisce login assistito
-e pause umane; - identifica componenti e interazioni; - genera un
-catalogo funzionale verificabile; - ricostruisce endpoint osservati
-senza inventare contratti; - propone entità e relazioni con
-provenienza; - produce workflow e ontologie esportabili; - genera un
-Blueprint versionato; - consente a un coding agent di usarlo per una
-reimplementazione; - verifica la reimplementazione con test e
-confronti; - espone chiaramente lacune, incertezze e limiti.
+Do not move on to the next task if the previous one does not have verified tests and
+acceptance criteria.
 
 ------------------------------------------------------------------------
 
-# 25. Prossime attività
+# 24. Product success criteria
 
-Prima di implementare la prima feature:
+The project will be considered valid when, on authorised test applications, it:
 
-1.  Creare il repository Git.
-2.  Inserire questo documento in `docs/PROJECT_SPEC.md`.
-3.  Creare `AGENTS.md`, `README.md` e `docs/ROADMAP.md`.
-4.  Definire le versioni iniziali di Python, Node e dipendenze.
-5.  Creare una web application fixture locale per i test.
-6.  Implementare la Foundation e verificare Docker Compose.
-7.  Avviare la Fase 1: Discovery MVP.
+- finds the reachable pages within the set limits;
+- keeps reproducible evidence;
+- handles assisted login and human pauses;
+- identifies components and interactions;
+- generates a verifiable feature catalogue;
+- reconstructs observed endpoints without inventing contracts;
+- proposes entities and relationships with their provenance;
+- produces exportable workflows and ontologies;
+- generates a versioned Blueprint;
+- lets a coding agent use it for a reimplementation;
+- verifies the reimplementation with tests and comparisons;
+- clearly shows gaps, uncertainties and limits.
 
-**Prima regola di sviluppo:** il primo obiettivo non è costruire un
-agente AI spettacolare, ma un sistema di acquisizione e tracciabilità
-affidabile. Gli agenti diventano utili quando hanno evidenze strutturate
-su cui ragionare.
+------------------------------------------------------------------------
+
+# 25. Next activities
+
+Before implementing the first feature:
+
+1.  Create the Git repository.
+2.  Put this document in `docs/PROJECT_SPEC.md`.
+3.  Create `AGENTS.md`, `README.md` and `docs/ROADMAP.md`.
+4.  Define the initial versions of Python, Node and dependencies.
+5.  Create a local fixture web application for the tests.
+6.  Implement the Foundation and verify Docker Compose.
+7.  Start Phase 1: Discovery MVP.
+
+**First rule of development:** the first goal is not to build a spectacular AI agent, but a
+reliable acquisition and traceability system. Agents become useful when they have structured
+evidence to reason about.

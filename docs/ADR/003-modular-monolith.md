@@ -1,7 +1,9 @@
 # ADR-003: Modular monolith
 
-**Stato:** accettato
+**English** · [Italiano](../it/ADR/003-modular-monolith.md)
 
-**Decisione:** backend modulare e worker separati, senza microservizi prematuri.
+**Status:** accepted
 
-**Motivo:** ridurre la complessità operativa durante l'MVP.
+**Decision:** modular backend and separate workers, without premature microservices.
+
+**Reason:** less operational complexity during the MVP.

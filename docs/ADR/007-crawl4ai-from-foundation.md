@@ -1,23 +1,24 @@
-# ADR-007: Crawl4AI fin dalla Foundation
+# ADR-007: Crawl4AI from the Foundation phase
 
-**Stato:** accettato (2026-12-26)
+**English** · [Italiano](../it/ADR/007-crawl4ai-from-foundation.md)
 
-**Decisione:** Crawl4AI è una dipendenza dalla Fase 0 ed è usato solo tramite
-l'adapter `app/services/crawler`. Sta nel gruppo di dipendenze `browser`,
-installato nell'immagine con Chromium e non in quella dell'API.
+**Status:** accepted (2026-12-26)
 
-**Vincoli dell'adapter:**
-- origini autorizzate esplicite (schema, host e porta), nessuna per default;
-- Chromium risolve solo gli host autorizzati: il blocco vale anche per
-  redirect e risorse secondarie;
-- solo richieste `GET` e `HEAD`; le altre vengono interrotte;
-- nessuna cache di Crawl4AI, per avere evidenze sempre fresche;
-- funzioni stealth e anti-bot mai attivate. Crawl4AI installa `patchright` e
-  `playwright-stealth` come dipendenze transitive, ma restano inutilizzate.
+**Decision:** Crawl4AI is a dependency from Phase 0 and is used only through the
+`app/services/crawler` adapter. It belongs to the `browser` dependency group, installed
+in the image with Chromium and not in the API image.
 
-**Conseguenze:** Playwright e Crawl4AI convivono, quindi le regole di accesso
-vanno mantenute in un punto solo. Crawl4AI vincola le versioni di alcune
-dipendenze e rende pesante l'immagine browser.
+**Adapter constraints:**
+- explicitly authorised origins (scheme, host and port), none by default;
+- Chromium resolves only authorised hosts: the block also covers redirects and
+  secondary resources;
+- `GET` and `HEAD` requests only; all others are aborted;
+- no Crawl4AI cache, so evidence is always fresh;
+- stealth and anti-bot features never enabled. Crawl4AI installs `patchright` and
+  `playwright-stealth` as transitive dependencies, but they stay unused.
 
-**Aggiornamento:** il controllo degli IP e la protezione dal DNS rebinding sono
-descritti in ADR-008.
+**Consequences:** Playwright and Crawl4AI coexist, so access rules must be kept in a
+single place. Crawl4AI constrains the versions of some dependencies and makes the
+browser image heavy.
+
+**Update:** IP checks and protection from DNS rebinding are described in ADR-008.

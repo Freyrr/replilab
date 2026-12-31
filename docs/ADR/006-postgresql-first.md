@@ -1,7 +1,9 @@
 # ADR-006: PostgreSQL first
 
-**Stato:** accettato
+**English** · [Italiano](../it/ADR/006-postgresql-first.md)
 
-**Decisione:** PostgreSQL come fonte primaria; Neo4j solo quando serve.
+**Status:** accepted
 
-**Motivo:** ridurre infrastruttura e duplicazione nella fase iniziale.
+**Decision:** PostgreSQL as the primary source; Neo4j only when needed.
+
+**Reason:** less infrastructure and duplication in the initial phase.

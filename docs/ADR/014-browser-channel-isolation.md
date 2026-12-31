@@ -1,37 +1,37 @@
-# ADR-014: isolamento dei canali del browser
+# ADR-014: isolation of browser channels
 
-**Stato:** accettato (2026-12-27)
+**English** · [Italiano](../it/ADR/014-browser-channel-isolation.md)
 
-**Contesto:** il blocco delle scritture controllava le richieste HTTP viste da
-Playwright. Una prova ha mostrato che WebSocket e SharedWorker lo aggiravano.
+**Status:** accepted (2026-12-27)
 
-**Decisione:** in ogni finestra e frame, prima degli script della pagina,
-`WebSocket`, `WebTransport`, `WebRTC`, `Worker` e `SharedWorker` sono sostituiti
-da versioni che si comportano come una connessione fallita. La registrazione
-dei service worker viene rifiutata. Vale anche durante le azioni approvate.
+**Context:** the write block checked the HTTP requests seen by Playwright. A test showed
+that WebSocket and SharedWorker bypassed it.
 
-**Aggiornamento (2026-12-28):** anche il ripiego HTTP di Socket.IO viene bloccato
-per intero, letture comprese. Bloccando solo le scritture, su Juice Shop il canale
-si ricollegava di continuo e le letture in attesa occupavano tutte le connessioni
-del browser: il login non partiva mai.
+**Decision:** in every window and frame, before the page's scripts, `WebSocket`,
+`WebTransport`, `WebRTC`, `Worker` and `SharedWorker` are replaced by versions that
+behave like a failed connection. Registration of service workers is refused. This also
+applies during approved actions.
 
-**Aggiornamento (2026-12-28, chiusura della pagina):** una prova ha mostrato che un
-messaggio inviato alla chiusura (`pagehide` con `sendBeacon`) arrivava al server,
-una volta per visita, perché le route non c'erano più. `sendBeacon` e `keepalive`
-diventano richieste normali, soggette al filtro, e la pagina viene svuotata prima di
-chiudere il browser.
+**Update (2026-12-28):** Socket.IO's HTTP fallback is also blocked entirely, reads
+included. With only its writes blocked, on Juice Shop the channel kept reconnecting and
+the pending reads took up all the browser's connections: the login never started.
 
-**Aggiornamento (2026-12-29, pagina d'arrivo):** su Odoo, dopo l'accesso, la pagina
-d'arrivo inviava scritture proprie, ammesse insieme a quella dell'accesso. Ora
-l'approvazione vale fino alla risposta del server: dopo passano solo le
-navigazioni, perché un sito di accesso può rimandare indietro con un modulo.
-Nelle applicazioni a pagina singola non c'è una nuova pagina: lì le scritture
-restano ammesse fino al termine dell'invio (`test_declared_reads.py`).
+**Update (2026-12-28, page closing):** a test showed that a message sent on closing
+(`pagehide` with `sendBeacon`) reached the server, once per visit, because the routes
+were already gone. `sendBeacon` and `keepalive` become normal requests, subject to the
+filter, and the page is emptied before the browser closes.
 
-**Conseguenze:** i siti che caricano dati in tempo reale o tramite worker
-risultano incompleti; la run lo riporta tra le lacune. Un `GET` che modifica
-dati sul server resta possibile: nessun controllo nel browser può riconoscerlo.
+**Update (2026-12-29, landing page):** on Odoo, after login, the landing page sent
+writes of its own, which were allowed together with the login's. The approval now lasts
+until the server responds: after that only navigations pass, because a login site may
+send the user back with a form. Single-page applications have no new page: there, writes
+stay allowed until the submission ends (`test_declared_reads.py`).
 
-**Verifica:** `test_overlays.py` per Socket.IO e per la chiusura; `test_write_channels.py`, con un server ostile e un controllo che
-dimostra che ogni canale funziona senza protezione. WebTransport e WebRTC sono
-bloccati ma non coperti da un server di prova.
+**Consequences:** sites that load data in real time or through workers come out
+incomplete; the run reports it among the gaps. A `GET` that changes data on the server
+remains possible: no check in the browser can recognise it.
+
+**Verification:** `test_overlays.py` for Socket.IO and closing;
+`test_write_channels.py`, with a hostile server and a check proving that every channel
+works without protection. WebTransport and WebRTC are blocked but not covered by a test
+server.

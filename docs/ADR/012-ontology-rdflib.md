@@ -1,9 +1,11 @@
-# ADR-012: ontologia con rdflib e SHACL, senza Owlready2
+# ADR-012: ontology with rdflib and SHACL, without Owlready2
 
-**Stato:** accettato (2026-12-27)
+**English** · [Italiano](../it/ADR/012-ontology-rdflib.md)
 
-**Decisione:** OWL e RDF sono generati con `rdflib` dal modello canonico e
-validati con `pyshacl`. Owlready2 non è usato.
+**Status:** accepted (2026-12-27)
 
-**Motivo:** serve esportare e validare, non ragionare. I reasoner di Owlready2
-richiedono Java. PostgreSQL resta l'unica fonte: l'ontologia si rigenera.
+**Decision:** OWL and RDF are generated with `rdflib` from the canonical model and
+validated with `pyshacl`. Owlready2 is not used.
+
+**Reason:** the need is to export and validate, not to reason. Owlready2's reasoners
+require Java. PostgreSQL remains the only source: the ontology is regenerated.

@@ -1,22 +1,23 @@
-# ADR-016: servizi collegati all'applicazione
+# ADR-016: services related to the application
 
-**Stato:** accettato (2026-12-27)
+**English** · [Italiano](../it/ADR/016-related-origins.md)
 
-**Contesto:** molte applicazioni caricano script da una CDN o usano API su un
-altro indirizzo. Erano bloccati senza avviso e la pagina risultava vuota.
+**Status:** accepted (2026-12-27)
 
-**Decisione:** un target può avere ruolo `resource`. Le pagine
-dell'applicazione possono caricarne i contenuti, ma Replilab non lo naviga e
-non ci avvia discovery. L'utente lo autorizza con una dichiarazione propria;
-valgono gli stessi controlli di rete di ADR-008. Ogni altra origine resta
-bloccata e compare tra le lacune della run (al massimo dieci).
+**Context:** many applications load scripts from a CDN or use APIs at another address.
+These were blocked without notice and the page came out empty.
 
-- Le scritture verso un servizio collegato seguono le stesse regole: bloccate,
-  salvo l'accesso e le azioni approvate.
-- Gli invii verso origini non autorizzate, come le statistiche, restano sempre
-  bloccati e non fanno classificare un pulsante come azione di scrittura.
-- I percorsi dei servizi collegati comprendono l'origine; il contratto OpenAPI
-  indica il loro server. Il confronto con la ricostruzione ignora l'origine.
+**Decision:** a target can have the role `resource`. The application's pages can load
+its contents, but Replilab does not navigate it or start discoveries on it. The user
+authorises it with its own declaration; the same network checks as in ADR-008 apply.
+Every other origin stays blocked and appears among the gaps of the run (ten at most).
 
-**Conseguenze:** un servizio collegato non si può navigare. Per l'accesso tramite
-un altro indirizzo (SSO) c'è un ruolo distinto: vedi ADR-018.
+- Writes to a related service follow the same rules: blocked, except for login and
+  approved actions.
+- Submissions to unauthorised origins, such as analytics, always stay blocked and do
+  not cause a button to be classified as a write action.
+- Paths of related services include the origin; the OpenAPI contract states their
+  server. The comparison with the reconstruction ignores the origin.
+
+**Consequences:** a related service cannot be navigated. Login through another address
+(SSO) has a separate role: see ADR-018.

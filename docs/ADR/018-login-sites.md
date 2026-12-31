@@ -1,35 +1,36 @@
-# ADR-018: accesso tramite un altro sito e finestre che coprono la pagina
+# ADR-018: login through another site and windows that cover the page
 
-**Stato:** accettato (2026-12-28)
+**English** · [Italiano](../it/ADR/018-login-sites.md)
 
-**Contesto:** molte applicazioni fanno entrare le persone da un altro indirizzo
-(SSO); ADR-016 non lo permetteva. Sulla prima applicazione reale, inoltre,
-nessuna interazione riusciva: una finestra di benvenuto copriva i pulsanti.
+**Status:** accepted (2026-12-28)
 
-**Decisione sull'accesso:** un target può avere ruolo `login`. Il browser può
-aprirlo, ma Replilab non lo esplora e non ci avvia discovery.
+**Context:** many applications sign people in from another address (SSO); ADR-016 did
+not allow it. Moreover, on the first real application no interaction succeeded: a
+welcome window covered the buttons.
 
-- Pagine, schermate e risposte del sito di accesso non vengono salvate. Restano
-  solo i suoi cookie, nello stato di sessione già cifrato.
-- La richiesta alla persona dice a quale sito vanno i dati. Il modulo deve avere
-  la stessa destinazione; i soli parametri dell'indirizzo possono cambiare.
-- Si riparte sempre dalla pagina dell'applicazione, perché stato e codici del
-  sito di accesso valgono una volta sola. Il codice di ritorno non viene salvato.
-- Un indirizzo di accesso non autorizzato resta irraggiungibile, e la discovery
-  spiega come aggiungerlo.
+**Decision on login:** a target can have the role `login`. The browser can open it, but
+Replilab does not explore it or start discoveries on it.
 
-**Decisione sulle finestre:** se qualcosa copre il pulsante da premere, si prova
-a chiuderlo con «Chiudi», «Rifiuta» o Esc, mai con «Accetta». «Ok» si usa solo se
-il testo non parla di consenso. Una finestra con campi da compilare resta aperta.
-Le scritture sono bloccate anche in questa fase, e l'evidenza dell'azione elenca
-le finestre chiuse. Se non basta, l'azione risulta non eseguita.
+- Pages, screenshots and responses of the login site are not saved. Only its cookies
+  remain, in the session state, which is already encrypted.
+- The request to the person says which site the data goes to. The form must have the same
+  destination; only the address parameters may change.
+- Every attempt starts again from the application's page, because the login site's state
+  and codes are valid only once. The return code is not saved.
+- An unauthorised login address stays unreachable, and the discovery explains how to
+  add it.
 
-**Scritture di sottofondo:** una richiesta che la pagina faceva già da sola, o il
-canale di Socket.IO, resta bloccata ma non fa classificare il pulsante come
-azione che scrive.
+**Decision on windows:** if something covers the button to press, Replilab tries to
+close it with "Close", "Refuse" or Esc, never with "Accept". "Ok" is used only if the
+text does not mention consent. A window with fields to fill in stays open. Writes are
+blocked in this phase too, and the action's evidence lists the closed windows. If that is
+not enough, the action is reported as not run.
 
-**Conseguenze:** pagine intermedie del sito di accesso, come la scelta
-dell'account o la conferma dei permessi, non sono gestite. Neanche un pulsante
-che apre l'accesso in una finestra separata.
+**Background writes:** a request the page was already making on its own, or the
+Socket.IO channel, stays blocked but does not cause the button to be classified as an
+action that writes.
 
-**Verifica:** `test_login_site.py`, `test_overlays.py`.
+**Consequences:** intermediate pages of the login site, such as account selection or
+consent, are not handled. Neither is a button that opens the login in a separate window.
+
+**Verification:** `test_login_site.py`, `test_overlays.py`.

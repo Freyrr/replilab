@@ -1,79 +1,82 @@
 # Roadmap
 
-Dettaglio ed exit criteria: `PROJECT_SPEC.md`, sezione 16. Tutte le verifiche
-usano l'app demo del progetto, mai siti pubblici.
+**English** · [Italiano](it/ROADMAP.md)
 
-| Fase | Contenuto | Stato | Verifica principale |
+Details and exit criteria: `PROJECT_SPEC.md`, section 16. All checks use the project's
+own demo app, never public sites.
+
+| Phase | Content | Status | Main check |
 | --- | --- | --- | --- |
-| 0 | Foundation | completata | `scripts/check.py` |
-| 1 | Discovery MVP | completata | `test_discovery.py` |
-| 2 | Hybrid Browser Exploration | completata, senza Browser Use (ADR-009) | `test_discovery.py` |
-| 3 | Functional Intelligence | completata | `test_analysis.py` |
-| 4 | API Intelligence | completata | `test_analysis.py` |
-| 5 | Semantic Model | completata, senza Owlready2 (ADR-012) | `test_analysis.py` |
-| 6 | Workflow Intelligence | completata | `test_analysis.py` |
-| 7 | Blueprint Generator | completata | `test_blueprint.py` |
-| 8 | Reconstruction & Comparison | completata | `test_reconstruction.py` |
-| 9 | Validazione su applicazioni reali | in corso | `validate_realworld.py`: `juice-shop`, `gitea`, `odoo`, `dolibarr`, `erpnext` |
+| 0 | Foundation | done | `scripts/check.py` |
+| 1 | Discovery MVP | done | `test_discovery.py` |
+| 2 | Hybrid Browser Exploration | done, without Browser Use (ADR-009) | `test_discovery.py` |
+| 3 | Functional Intelligence | done | `test_analysis.py` |
+| 4 | API Intelligence | done | `test_analysis.py` |
+| 5 | Semantic Model | done, without Owlready2 (ADR-012) | `test_analysis.py` |
+| 6 | Workflow Intelligence | done | `test_analysis.py` |
+| 7 | Blueprint Generator | done | `test_blueprint.py` |
+| 8 | Reconstruction & Comparison | done | `test_reconstruction.py` |
+| 9 | Validation on real applications | in progress | `validate_realworld.py`: `juice-shop`, `gitea`, `odoo`, `dolibarr`, `erpnext` |
 
-## Limiti noti
-- L'accesso è di un solo amministratore locale: non ci sono ruoli, inviti né
-  gestione multiutente. Va comunque usata solo su questo computer.
-- La validazione reale copre una SPA (Juice Shop), un'applicazione con pagine
-  generate dal server (Gitea) e tre gestionali (Odoo, Dolibarr, ERPNext), tutti
-  locali. Manca lo staging di un committente.
-- Le applicazioni che leggono con `POST` mostrano i dati solo dopo che una persona
-  ha dichiarato quelle letture, una per una (ADR-019). GraphQL non è coperto.
-- Se c'è un accesso, metà del limite di pagine resta per dopo il login; a pari
-  distanza dalla partenza si visita una sezione per volta. Di un elenco con
-  ordinamenti o pagine diverse si visitano pochi esempi.
-- La documentazione dell'API (Swagger UI, ReDoc, RapiDoc) viene segnalata ma non
-  esplorata né letta. JSON, testi e archivi non sono pagine.
-- Gli screenshot si fermano a 10.000 pixel di altezza.
-- Senza API, un'entità si deduce da un elenco con un dettaglio o da due dettagli; i
-  suoi campi, dalle colonne e dalle etichette delle pagine.
-- Nei gestionali si leggono i modelli che l'applicazione descrive e i record dentro
-  altri record, con i limiti dell'ADR-022 (`test_entities.py`).
-- Gli elementi generici cliccabili, come un `div`, si riconoscono da `onclick` o
-  dal cursore a mano; di quelli ripetuti si provano solo i primi due.
-- Righe, comandi sul singolo record e moduli a passaggi si provano senza scrivere,
-  con i limiti dell'ADR-020.
-- Dei campi si registrano tipo, vincoli, valori ammessi con il loro testo, scelta
-  multipla e tipi di file. Oltre 50 valori se ne conta solo il numero e si tengono
-  i primi 50 codici. Non si rilevano i campi che compaiono in base a una scelta.
-- I moduli senza `<form>` si riconoscono dal pulsante che li invia: `type="submit"`
-  o un nome come «Accedi», «Salva», «Invia» (`test_formless.py`). Il loro metodo
-  HTTP resta ignoto finché non si osserva l'invio.
-- Dopo l'accesso le pagine pubbliche si rivedono una volta: se offrono comandi
-  nuovi, si conservano sia la versione del visitatore sia quella di chi è entrato.
-- Un pulsante presente in quasi tutte le pagine si prova una volta sola.
-- Email, carte e token vengono oscurati nei testi e nei nomi dei campi, non negli
-  screenshot. Gli indirizzi perdono i parametri con un'email; quelli con un'email nel percorso non
-  si visitano.
-- Una registrazione non viene scambiata per un accesso se chiede due password, o
-  se lo dicono l'indirizzo o il campo.
-- Delle tabelle si registrano colonne, ordinamenti, numero di righe e tipo di
-  scheda a cui portano le celle, non i dati. Ricerca, filtri e paginazione si riconoscono dai nomi dei parametri in
-  link, moduli e chiamate API (`test_lists.py`): i nomi insoliti risultano filtri.
-- L'accesso in due passaggi funziona se utente e password stanno sullo stesso
-  sito (`test_two_step_login.py`); i collegamenti inviati per email no.
-- API e CDN su altri indirizzi vanno autorizzate come servizi collegati
-  (ADR-016), e i siti di accesso SSO come tali (ADR-018). Scelta dell'account,
-  conferma dei permessi e accesso in una finestra separata non sono gestiti.
-- Le finestre che coprono la pagina si chiudono solo rifiutando: se un sito
-  offre soltanto «Accetta», le sue interazioni non vengono eseguite.
-- La ricostruzione è scritta da una persona o da un coding agent a partire dal
-  Blueprint: la piattaforma pianifica e confronta, non genera codice.
-- WebSocket e worker sono bloccati (ADR-014): i siti che ne dipendono
-  risultano incompleti, e la run lo segnala.
-- Un `GET` che modifica dati sul server non è riconoscibile dal browser.
-- Una discovery vede un solo ruolo: per i permessi servono più discovery.
-- Provider linguistici: solo Ollama; le loro proposte sono in italiano.
-- L'interfaccia è in italiano e in inglese, con i limiti dell'ADR-021.
+## Known limits
+- Access is for a single local administrator: there are no roles, invitations or
+  multi-user management. It must only be used on this computer.
+- Real-world validation covers an SPA (Juice Shop), an application with
+  server-rendered pages (Gitea) and three business applications (Odoo, Dolibarr,
+  ERPNext), all local. A client's staging environment is still missing.
+- Applications that read with `POST` show their data only after a person has declared
+  those reads, one by one (ADR-019). GraphQL is not covered.
+- If there is a login, half of the page limit is kept for after it; at the same
+  distance from the start, one section at a time is visited. Of a list with several
+  sort orders or pages, only a few examples are visited.
+- API documentation (Swagger UI, ReDoc, RapiDoc) is reported but neither explored nor
+  read. JSON, text files and archives are not pages.
+- Screenshots stop at 10,000 pixels in height.
+- Without APIs, an entity is inferred from a list with a detail page or from two detail
+  pages; its fields, from the columns and labels of the pages.
+- In business applications, Replilab reads the models the application describes and the
+  records inside other records, within the limits of ADR-022 (`test_entities.py`).
+- Generic clickable elements, such as a `div`, are recognised by `onclick` or by the
+  hand cursor; of repeated ones, only the first two are tried.
+- Rows, commands on a single record and multi-step forms are tried without writing,
+  within the limits of ADR-020.
+- For fields, Replilab records type, constraints, allowed values with their text,
+  multiple choice and file types. Above 50 values it only records how many there are
+  and keeps the first 50 codes. Fields that appear depending on a choice are not detected.
+- Forms without `<form>` are recognised by the button that submits them:
+  `type="submit"` or a name such as "Sign in", "Save", "Send" (`test_formless.py`).
+  Their HTTP method stays unknown until a submission is observed.
+- After login, public pages are visited once more: if they offer new commands, both the
+  visitor's version and the signed-in version are kept.
+- A button present on almost every page is tried only once.
+- Emails, cards and tokens are redacted in texts and field names, not in screenshots.
+  Addresses lose parameters containing an email; those with an email in the path are
+  not visited.
+- A sign-up form is not mistaken for a login if it asks for two passwords, or if the
+  address or the field says so.
+- For tables, Replilab records columns, sort orders, number of rows and the kind of
+  detail page the cells lead to, not the data. Search, filters and pagination are
+  recognised by parameter names in links, forms and API calls (`test_lists.py`):
+  unusual names count as filters.
+- Two-step login works if username and password are on the same site
+  (`test_two_step_login.py`); links sent by email do not.
+- APIs and CDNs at other addresses must be authorised as related services (ADR-016),
+  and SSO login sites as such (ADR-018). Account selection, consent screens and login
+  in a separate window are not handled.
+- Windows that cover the page are closed only by refusing: if a site offers nothing but
+  "Accept", its interactions are not run.
+- The reconstruction is written by a person or a coding agent from the Blueprint: the
+  platform plans and compares, it does not generate code.
+- WebSockets and workers are blocked (ADR-014): sites that depend on them come out
+  incomplete, and the run reports it.
+- A `GET` that changes data on the server cannot be recognised from the browser.
+- A discovery sees a single role: permissions need several discoveries.
+- Language model providers: Ollama only; its suggestions are in Italian.
+- The interface is in Italian and English, within the limits of ADR-021.
 
-## Possibili prossimi passi
-1. Provare lo staging autorizzato di un committente.
-2. Riconoscere azioni di gruppo, esportazioni, campi che dipendono da altri ed
-   elenchi che si caricano scorrendo.
-3. Leggere la specifica OpenAPI pubblicata dall'applicazione, quando c'è.
-4. Aggiungere ruoli e gestione utenti, prima di qualsiasi uso condiviso.
+## Possible next steps
+1. Try a client's authorised staging environment.
+2. Recognise bulk actions, exports, fields that depend on others and lists that load
+   while scrolling.
+3. Read the OpenAPI specification published by the application, when there is one.
+4. Add roles and user management, before any shared use.
